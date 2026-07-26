@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Mandi Rates — FarmSaathi{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
+{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+  --primary-green: #8BC34A;
+  --primary-yellow: #FDD835;
+  --dark-green: #558B2F;
+  --bg-light: #F4F9EF;
+  --text-dark: #2E3B1F;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--bg-light), #e8f5e0);
+  color: var(--text-dark);
+  min-height: 100vh;
+}
+
+.topbar {
+  background: linear-gradient(90deg, var(--primary-green), var(--dark-green));
+  color: white;
+  padding: 24px 32px;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.topbar h1 { margin: 0; font-size: 1.6rem; }
+.subtitle { margin: 4px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+.container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 20px;
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  padding: 20px;
+  margin-bottom: 24px;
+  transition: transform 0.2s ease;
+}
+
+.glass-card:hover { transform: translateY(-2px); }
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filters select {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--primary-green);
+  background: white;
+  font-size: 0.95rem;
+}
+
+#refreshBtn {
+  background: var(--primary-yellow);
+  color: var(--text-dark);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#refreshBtn:hover { background: #FBC02D; }
+
+.last-updated {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--dark-green);
+  font-style: italic;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 800px) {
+  .charts-grid { grid-template-columns: 1fr; }
+}
+
+.chart-card h3, .table-card h3 {
+  margin-top: 0;
+  color: var(--dark-green);
+}
+
+table.dataTable {
+  border-collapse: separate !important;
+  border-spacing: 0 8px;
+}
+
+table.dataTable thead th {
+  background: var(--primary-green);
+  color: white;
+  border-radius: 10px;
+  padding: 10px !important;
+}
+
+table.dataTable tbody tr {
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border-radius: 12px;
+}
+
+table.dataTable tbody td {
+  padding: 12px 10px !important;
+  vertical-align: middle;
+}
+
+.price-cell {
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+</style>
+<header class="topbar">
+  <h1>🌾 AgroGenie AI — Live Mandi Prices</h1>
+  <p class="subtitle">Auto-updating market prices from data.gov.in</p>
+</header>
+
+<main class="container">
+
+  <!-- ==================== FILTERS ==================== -->
+  <section class="glass-card filters">
+    <label for="commodityFilter">Commodity for charts:</label>
+    <select id="commodityFilter"></select>
+    <label for="unitToggle">Show price per:</label>
+    <select id="unitToggle">
+      <option value="quintal" selected>Quintal (100kg)</option>
+      <option value="kg">Kg</option>
+    </select>
+    <button id="refreshBtn">🔄 Refresh Now</button>
+    <span id="lastUpdated" class="last-updated"></span>
+  </section>
+
+  <!-- ==================== CHARTS ==================== -->
+  <section class="charts-grid">
+    <div class="glass-card chart-card">
+      <h3>Price Trend (Modal Price over time)</h3>
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="glass-card chart-card">
+      <h3>Mandi Comparison (Top 10 by Modal Price)</h3>
+      <canvas id="comparisonChart"></canvas>
+    </div>
+  </section>
+
+  <!-- ==================== TABLE ==================== -->
+  <section class="glass-card table-card">
+    <h3>All Mandi Prices</h3>
+    <table id="pricesTable" class="display" style="width:100%">
+      <thead>
+        <tr>
+          <th>Commodity</th>
+          <th>Mandi / Location</th>
+          <th>Modal Price</th>
+          <th>Price Range</th>
+          <th>Grade</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script >// ============================================================
+// AgroGenie AI - Live Mandi Prices Dashboard
+// Handles: DataTable (server-side), Chart.js charts, auto-refresh, unit toggle
+// ============================================================
+
+const AUTO_REFRESH_MS = 5 * 60 * 1000; // refresh charts/table every 5 minutes
+
+let trendChart, comparisonChart;
+let selectedCommodity = null;
+
+function currentUnit() {
+  return document.getElementById('unitToggle').value; // 'quintal' or 'kg'
+}
+
+function unitLabel() {
+  return currentUnit() === 'kg' ? 'kg' : 'quintal';
+}
+
+// ---------------- DataTable setup (server-side processing) ----------------
+const table = $('#pricesTable').DataTable({
+  serverSide: true,
+  processing: true,
+  ajax: {
+    url: '/api/prices',
+    type: 'GET',
+  },
+  columns: [
+    { data: 'commodity' },
+    {
+      data: null,
+      render: (row) => `<strong>${row.market}</strong><br><span style="color:#777">${row.district}, ${row.state}</span>`
+    },
+    {
+      data: null,
+      render: (row) => {
+        const val = currentUnit() === 'kg' ? row.modal_price_per_kg : row.modal_price;
+        return `<span class="price-cell">₹${val.toLocaleString('en-IN')}/${unitLabel()}</span>`;
+      }
+    },
+    {
+      data: null,
+      render: (row) => {
+        const min = currentUnit() === 'kg' ? row.min_price_per_kg : row.min_price;
+        const max = currentUnit() === 'kg' ? row.max_price_per_kg : row.max_price;
+        return `₹${min.toLocaleString('en-IN')} - ₹${max.toLocaleString('en-IN')}`;
+      }
+    },
+    { data: 'grade' },
+    { data: 'date' },
+  ],
+  order: [[5, 'desc']],
+  pageLength: 25,
+});
+
+// ---------------- Populate commodity dropdown ----------------
+function loadCommodities() {
+  fetch('/api/commodities')
+    .then(res => res.json())
+    .then(list => {
+      const select = document.getElementById('commodityFilter');
+      select.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (list.length) {
+        selectedCommodity = list[0];
+        select.value = selectedCommodity;
+        loadCharts(selectedCommodity);
+      }
+    });
+}
+
+// ---------------- Charts ----------------
+function loadCharts(commodity) {
+  loadTrendChart(commodity);
+  loadComparisonChart(commodity);
+}
+
+function loadTrendChart(commodity) {
+  fetch(`/api/price-trend?commodity=${encodeURIComponent(commodity)}`)
+    .then(res => res.json())
+    .then(data => {
+      const kg = currentUnit() === 'kg';
+      const modal = kg ? data.modal_prices_per_kg : data.modal_prices;
+      const max = kg ? data.max_prices_per_kg : data.max_prices;
+      const min = kg ? data.min_prices_per_kg : data.min_prices;
+
+      const ctx = document.getElementById('trendChart');
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.dates,
+          datasets: [
+            {
+              label: `Modal Price (₹/${unitLabel()})`,
+              data: modal,
+              borderColor: '#8BC34A',
+              backgroundColor: 'rgba(139,195,74,0.15)',
+              fill: true,
+              tension: 0.3,
+            },
+            {
+              label: `Max Price (₹/${unitLabel()})`,
+              data: max,
+              borderColor: '#FDD835',
+              borderDash: [5, 5],
+              fill: false,
+            },
+            {
+              label: `Min Price (₹/${unitLabel()})`,
+              data: min,
+              borderColor: '#558B2F',
+              borderDash: [5, 5],
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } },
+        },
+      });
+    });
+}
+
+function loadComparisonChart(commodity) {
+  fetch(`/api/mandi-comparison?commodity=${encodeURIComponent(commodity)}`)
+    .then(res => res.json())
+    .then(data => {
+      const kg = currentUnit() === 'kg';
+      const prices = kg ? data.modal_prices_per_kg : data.modal_prices;
+
+      const ctx = document.getElementById('comparisonChart');
+      if (comparisonChart) comparisonChart.destroy();
+      comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.mandis,
+          datasets: [{
+            label: `Modal Price (₹/${unitLabel()})`,
+            data: prices,
+            backgroundColor: '#8BC34A',
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+    });
+}
+
+// ---------------- Event listeners ----------------
+document.getElementById('commodityFilter').addEventListener('change', (e) => {
+  selectedCommodity = e.target.value;
+  loadCharts(selectedCommodity);
+});
+
+document.getElementById('unitToggle').addEventListener('change', () => {
+  table.columns.adjust().draw(false); // re-render table cells with new unit
+  if (selectedCommodity) loadCharts(selectedCommodity);
+});
+
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  table.ajax.reload(null, false);
+  if (selectedCommodity) loadCharts(selectedCommodity);
+  updateLastUpdated();
+});
+
+function updateLastUpdated() {
+  const now = new Date();
+  document.getElementById('lastUpdated').textContent =
+    `Last updated: ${now.toLocaleTimeString()}`;
+}
+
+// ---------------- Init ----------------
+loadCommodities();
+updateLastUpdated();
+
+// Auto-refresh table + charts periodically (frontend polling)
+setInterval(() => {
+  table.ajax.reload(null, false);
+  if (selectedCommodity) loadCharts(selectedCommodity);
+  updateLastUpdated();
+}, AUTO_REFRESH_MS);
+</script>
+
+{% endblock %}

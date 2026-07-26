@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us — FarmSaathi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  .fs-in{ animation: fsFadeUp .5s ease both; }
+  .fs-in-1{ animation-delay:.08s; }
+  .fs-in-2{ animation-delay:.16s; }
+  .fs-in-3{ animation-delay:.24s; }
+  @keyframes fsFadeUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+  .about-hero{ text-align:center; padding: 40px 16px 32px; }
+  .about-hero-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background: var(--primary-light); color: var(--primary-dark);
+    font-size:13px; font-weight:600; padding:6px 14px; border-radius: var(--r-pill);
+    margin-bottom:16px;
+  }
+  .about-hero h1{ font-size:34px; margin-bottom:10px; }
+  .about-hero p{ color: var(--text-muted); max-width:640px; margin:0 auto; }
+
+  .about-story-card{
+    background: var(--surface); border:1px solid var(--border);
+    border-radius: var(--r-card); box-shadow: var(--shadow-sm);
+    padding: 28px 26px; margin-bottom: 24px;
+  }
+  .about-story-content h2{
+    display:flex; align-items:center; gap:8px; font-size:21px; margin-bottom:12px;
+  }
+  .about-quote-box{
+    position:relative; background: var(--primary-light); border-left:4px solid var(--primary);
+    border-radius: 10px; padding: 18px 20px 18px 44px; margin: 18px 0; font-style: italic; color: var(--primary-dark);
+  }
+  .about-quote-box p{ margin:0; }
+  .about-quote-box .quote-icon{ position:absolute; left:12px; top:16px; color: var(--primary); opacity:.7; }
+
+  .about-feature-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-bottom:24px;
+  }
+  .about-feature-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--r-card);
+    padding: 22px 20px; box-shadow: var(--shadow-sm); transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .about-feature-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .about-feature-card h3{ font-size:16px; margin: 4px 0 6px; }
+  .about-feature-card p{ font-size:13.5px; color: var(--text-muted); margin:0; }
+  .feat-icon-wrap{
+    width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:10px;
+  }
+  .feat-green .feat-icon-wrap{ background: var(--primary-light); color: var(--primary); }
+  .feat-saffron .feat-icon-wrap{ background: #FFF3E0; color: var(--accent-dark); }
+  .feat-emerald .feat-icon-wrap{ background: #E4F5EA; color: #1f7a4d; }
+
+  .about-impact-banner{
+    display:flex; align-items:center; justify-content:space-between;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff; border-radius: var(--r-card); padding: 26px 24px; box-shadow: var(--shadow-md);
+  }
+  .impact-item{ display:flex; flex-direction:column; align-items:center; flex:1; text-align:center; gap:4px; }
+  .impact-item strong{ font-size:22px; font-family: var(--font-head); }
+  .impact-item span{ font-size:12.5px; opacity:.85; }
+  .impact-divider{ width:1px; height:36px; background: rgba(255,255,255,0.3); }
+
+  @media (max-width: 720px){
+    .about-feature-grid{ grid-template-columns: 1fr; }
+    .about-impact-banner{ flex-direction:column; gap:16px; }
+    .impact-divider{ width:60%; height:1px; }
+    .about-hero h1{ font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container" style="padding:24px 20px 60px; max-width:920px;">
+  <div class="page-toolbar"><span id="backLink"></span></div>
+
+  <!-- Hero Section -->
+  <div class="about-hero fs-in">
+    <div class="about-hero-badge">
+      <i data-lucide="globe" width="16" height="16"></i> Empowering Farmers Worldwide
+    </div>
+    <h1>Direct from Farm to Table.</h1>
+    <p>Connecting growers directly with customers, eliminating middleman margins, and delivering smart, accessible agricultural tools to farming communities everywhere.</p>
+  </div>
+
+  <!-- Main Story Card -->
+  <div class="about-story-card fs-in fs-in-1">
+    <div class="about-story-content">
+      <h2><i data-lucide="heart-handshake" width="22" height="22" style="color:var(--primary);"></i> Our Mission</h2>
+      <p><strong>FarmSaathi</strong> connects farmers directly with buyers, cutting out layers of middlemen to put true profits back into the grower's hands. Farmers list their produce with confidence, buyers place direct orders, and both sides benefit from transparent, real-time market pricing.</p>
+      
+      <div class="about-quote-box">
+        <i data-lucide="quote" class="quote-icon" width="24" height="24"></i>
+        <p>"Delivering live market insights, crop healthcare, and agricultural support directly into the hands of every grower in their native language."</p>
+      </div>
+
+      <p style="margin-bottom:0;">Beyond the marketplace, FarmSaathi unifies essential day-to-day tools — <strong>weather advisories, crop disease diagnostics, storage guidelines, and supportive scheme updates</strong> — all in one seamless, accessible platform.</p>
+    </div>
+  </div>
+
+  <!-- 3 Key Features Row -->
+  <div class="about-feature-grid fs-in fs-in-2">
+    <!-- Card 1: Green Theme -->
+    <div class="about-feature-card feat-green">
+      <div class="feat-icon-wrap">
+        <i data-lucide="handshake" width="24" height="24"></i>
+      </div>
+      <h3>Fair Pricing</h3>
+      <p>Direct connections and transparent price trends eliminate guesswork and middleman fees.</p>
+    </div>
+
+    <!-- Card 2: Amber/Gold Theme -->
+    <div class="about-feature-card feat-saffron">
+      <div class="feat-icon-wrap">
+        <i data-lucide="languages" width="24" height="24"></i>
+      </div>
+      <h3>Multilingual Access</h3>
+      <p>Fully localized into multiple regional languages so every farmer feels right at home.</p>
+    </div>
+
+    <!-- Card 3: Deep Emerald Theme -->
+    <div class="about-feature-card feat-emerald">
+      <div class="feat-icon-wrap">
+        <i data-lucide="shield-check" width="24" height="24"></i>
+      </div>
+      <h3>Smart Tools</h3>
+      <p>AI disease detection, weather updates, and agricultural guidance under one roof.</p>
+    </div>
+  </div>
+
+  <!-- Impact / Metrics Banner -->
+  <div class="about-impact-banner fs-in fs-in-3">
+    <div class="impact-item">
+      <strong>100%</strong>
+      <span>Direct Earnings</span>
+    </div>
+    <div class="impact-divider"></div>
+    <div class="impact-item">
+      <strong>Multi-Lang</strong>
+      <span>Native Language Support</span>
+    </div>
+    <div class="impact-divider"></div>
+    <div class="impact-item">
+      <strong>24/7</strong>
+      <span>Smart Agri Advisory</span>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="bottom-nav"></div>
+
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+<script>
+  ensureLanguageSelected();
+  renderNav('about');
+  applyI18n();
+
+  if(window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

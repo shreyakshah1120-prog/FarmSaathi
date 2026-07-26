@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Hub & Blog — FarmSaathi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  .fs-in{ animation: fsFadeUp .5s ease both; }
+  @keyframes fsFadeUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+  .read-progress-bar{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background: var(--primary); z-index:1200; transition: width .1s ease;
+  }
+
+  .blog-hero{
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff; border-radius: var(--r-card); padding: 40px 32px; margin: 16px 0 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .blog-hero .hero-content{ max-width: 680px; }
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:6px; background: rgba(255,255,255,0.15);
+    padding: 6px 14px; border-radius: var(--r-pill); font-size:12.5px; font-weight:600; margin-bottom:14px;
+  }
+  .blog-hero h1{ font-size:28px; margin-bottom:10px; }
+  .blog-hero p{ opacity:.9; margin:0; }
+
+  .filter-bar{
+    display:flex; flex-direction:column; gap:14px; margin-bottom: 24px;
+  }
+  .search-box{
+    display:flex; align-items:center; gap:10px; background: var(--surface);
+    border:1px solid var(--border); border-radius: var(--r-btn); padding: 10px 16px;
+  }
+  .search-box i{ color: var(--text-muted); flex-shrink:0; }
+  .search-box input{
+    border:none; outline:none; background:transparent; width:100%; font-family: var(--font-body);
+    font-size:14px; color: var(--text);
+  }
+  .category-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill-btn{
+    border:1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 16px; border-radius: var(--r-pill); font-size:13px; font-weight:600;
+    cursor:pointer; transition: all .15s ease;
+  }
+  .pill-btn:hover{ border-color: var(--primary); color: var(--primary); }
+  .pill-btn.active{ background: var(--primary); border-color: var(--primary); color:#fff; }
+
+  .section-title{ font-size:19px; margin: 8px 0 16px; }
+
+  .featured-wrapper{ margin-bottom: 24px; }
+  .featured-card{
+    display:grid; grid-template-columns: 260px 1fr; background: var(--surface);
+    border:1px solid var(--border); border-radius: var(--r-card); overflow:hidden;
+    box-shadow: var(--shadow-sm); cursor:pointer; transition: box-shadow .2s ease, transform .2s ease;
+  }
+  .featured-card:hover{ box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .featured-banner{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px;
+  }
+  .featured-badge-pill{
+    background: rgba(255,255,255,0.75); font-size:11.5px; font-weight:700; padding:4px 10px; border-radius: var(--r-pill);
+  }
+  .featured-content{ padding: 24px 26px; }
+  .featured-content h2{ font-size:19px; margin: 8px 0; }
+  .featured-content p{ color: var(--text-muted); font-size:13.5px; }
+
+  .card-meta{ display:flex; align-items:center; gap:8px; font-size:12px; color: var(--text-muted); margin-bottom:6px; flex-wrap:wrap; }
+  .cat-tag{ font-weight:700; padding:3px 10px; border-radius: var(--r-pill); font-size:11.5px; }
+
+  .read-btn-primary{
+    border:none; color:#fff; padding: 9px 18px; border-radius: var(--r-btn);
+    font-weight:600; font-size:13px; display:inline-flex; align-items:center; gap:6px;
+    cursor:pointer; margin-top:10px;
+  }
+
+  .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; }
+  .blog-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--r-card);
+    overflow:hidden; cursor:pointer; box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .blog-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .card-header-visual{
+    position:relative; display:flex; align-items:center; justify-content:center; height:120px;
+  }
+  .blog-read-badge{
+    position:absolute; bottom:10px; right:12px; background: rgba(255,255,255,0.85);
+    font-size:11px; font-weight:700; padding:4px 10px; border-radius: var(--r-pill);
+    display:flex; align-items:center; gap:4px; color: var(--text);
+  }
+  .blog-card .body{ padding: 16px 18px 18px; }
+  .blog-card h3{ font-size:15.5px; margin: 6px 0; }
+  .blog-card p{ font-size:13px; margin-bottom:12px; }
+  .card-footer{ display:flex; justify-content:space-between; font-size:11.5px; color: var(--text-muted); }
+
+  .no-results{ grid-column: 1/-1; text-align:center; padding: 60px 0; color: var(--text-muted); }
+
+  .blog-modal-overlay{
+    display:none; position:fixed; inset:0; background: rgba(0,0,0,0.5); z-index:1300;
+    align-items:flex-start; justify-content:center; padding: 40px 16px; overflow-y:auto;
+  }
+  .blog-modal-overlay.active{ display:flex; }
+  .blog-modal-content{
+    background: var(--surface); border-radius: var(--r-card); max-width: 760px; width:100%;
+    max-height: 85vh; overflow-y:auto; position:relative; box-shadow: var(--shadow-lg);
+  }
+  .blog-modal-close{
+    position:absolute; top:14px; right:16px; background: rgba(0,0,0,0.06); border:none;
+    width:32px; height:32px; border-radius:50%; font-size:20px; line-height:1; cursor:pointer;
+    color: var(--text); z-index:2;
+  }
+  .blog-modal-header{ padding: 30px 30px 20px; border-radius: var(--r-card) var(--r-card) 0 0; }
+  .blog-modal-header h2{ font-size:22px; margin: 6px 0 12px; }
+  .author-bar{ display:flex; align-items:center; gap:6px; font-size:13px; color: var(--text-muted); }
+  .blog-modal-article{ padding: 24px 30px 34px; font-size:14.5px; }
+  .blog-modal-article h3{ margin-top:22px; }
+  .lead-text{ font-size:15.5px; color: var(--text); }
+
+  .article-hero-box{
+    display:flex; align-items:center; gap:14px; border:1px solid; border-radius:12px; padding: 16px 18px; margin: 14px 0;
+  }
+  .article-hero-icon{ flex-shrink:0; }
+  .metric-cards-row{ display:flex; gap:14px; margin: 14px 0; flex-wrap:wrap; }
+  .mini-stat-card{
+    flex:1; min-width:140px; background: var(--primary-light); border-radius:10px; padding: 14px; text-align:center;
+  }
+  .mini-stat-card .stat-num{ display:block; font-size:20px; font-weight:800; color: var(--primary-dark); font-family: var(--font-head); }
+  .mini-stat-card .stat-lbl{ font-size:12px; color: var(--text-muted); }
+  .action-box{
+    background: var(--primary-light); border-left:4px solid var(--primary); border-radius:10px;
+    padding: 16px 18px; margin: 16px 0;
+  }
+  .action-box h4{ display:flex; align-items:center; gap:6px; margin-bottom:8px; font-size:14.5px; }
+  .step-list li{ margin-bottom:10px; }
+  .custom-table{ width:100%; border-collapse: collapse; margin: 14px 0; font-size:13.5px; }
+  .custom-table th, .custom-table td{ border:1px solid var(--border); padding: 10px 12px; text-align:left; }
+  .custom-table th{ background: var(--primary-light); color: var(--primary-dark); }
+
+  @media (max-width: 900px){
+    .grid-3{ grid-template-columns: 1fr; }
+    .featured-card{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Reading Progress Bar -->
+<div id="readProgress" class="read-progress-bar"></div>
+
+<div class="container" style="padding: 24px 20px 80px;">
+  <div class="page-toolbar"><span id="backLink"></span></div>
+
+  <!-- Hero Section -->
+  <div class="blog-hero">
+    <div class="hero-content">
+      <span class="hero-badge"><i data-lucide="sparkles" width="14" height="14"></i> Field Intelligence & Insights</span>
+      <h1>Practical Knowledge to Grow Higher Yields & Maximise Profits</h1>
+      <p>Field-tested guides, smart mandi techniques, soil biology secrets, and plain-English government scheme breakdowns.</p>
+    </div>
+  </div>
+
+  <!-- Search & Category Filter Toolbar -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <i data-lucide="search" width="18" height="18"></i>
+      <input type="text" id="blogSearch" placeholder="Search topics (e.g. mandi prices, soil, onions, blight)..." oninput="filterPosts()">
+    </div>
+    
+    <div class="category-pills">
+      <button class="pill-btn active" data-cat="all" onclick="setCategory('all', this)">All Insights</button>
+      <button class="pill-btn" data-cat="mandi" onclick="setCategory('mandi', this)">Market & Pricing</button>
+      <button class="pill-btn" data-cat="soil" onclick="setCategory('soil', this)">Soil & Nutrition</button>
+      <button class="pill-btn" data-cat="storage" onclick="setCategory('storage', this)">Storage & Losses</button>
+      <button class="pill-btn" data-cat="schemes" onclick="setCategory('schemes', this)">Government Schemes</button>
+    </div>
+  </div>
+
+  <!-- Featured Spotlight Card -->
+  <div id="featuredPostContainer" class="featured-wrapper"></div>
+
+  <!-- Main Grid -->
+  <h2 class="section-title">Latest Knowledge Guides</h2>
+   <div id="blogGrid" class="grid-3 fs-in"></div>
+</div>
+
+<!-- Modern Full Article Modal Reader -->
+<div id="blogModal" class="blog-modal-overlay" onclick="closeBlogModal(event)">
+  <div class="blog-modal-content">
+    <button class="blog-modal-close" onclick="closeBlogModalDirect()">&times;</button>
+    <div id="blogModalBody"></div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="bottom-nav"></div>
+
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+
+<script>
+  ensureLanguageSelected();
+  renderNav('blog');
+  applyI18n();
+
+
+  let activeCategory = 'all';
+
+  const SEED_POSTS = [
+    {
+      id: 0,
+      title: '5 Strategic Ways to Command 15-25% Higher Mandi Prices',
+      excerpt: 'Small grading adjustments, harvest timing windows, and moisture management tricks that make buyers bid higher.',
+      category: 'mandi',
+      categoryLabel: 'Market Strategy',
+      badgeColor: '#2f6b32',
+      author: 'Agri-Business Advisory',
+      date: 'May 4, 2026',
+      readTime: '5 min read',
+      isFeatured: true,
+      content: `
+        <div class="article-hero-box" style="background: linear-gradient(135deg, rgba(47,107,50,0.1), rgba(47,107,50,0.25)); border-color: #2f6b32;">
+          <div class="article-hero-icon"><i data-lucide="trending-up" width="32" height="32" style="color:#2f6b32"></i></div>
+          <div>
+            <strong>Core Insight:</strong> Buyers in mandis make split-second valuation decisions based on visual uniformity, moisture consistency, and load batching.
+          </div>
+        </div>
+
+        <h3>1. The "A-B-C" Grading Payoff</h3>
+        <p>When you dump ungraded produce, buyers evaluate your whole trolley based on the <em>worst 10%</em> of the lot. By spending 2 hours sorting into 3 distinct crates:</p>
+        
+        <div class="metric-cards-row">
+          <div class="mini-stat-card">
+            <span class="stat-num">+22%</span>
+            <span class="stat-lbl">Grade A Price Premium</span>
+          </div>
+          <div class="mini-stat-card">
+            <span class="stat-num">-30%</span>
+            <span class="stat-lbl">Wastage Rejection Rate</span>
+          </div>
+        </div>
+
+        <h3>2. Avoid the "Peak Hours" Price Crash</h3>
+        <p>80% of farmers arrive between 7:00 AM and 9:00 AM. Arriving by 5:30 AM lets you sell to early-bird institutional buyers (traders, hotels, exporters) who pay top rupee for fresh selection before bulk floor prices drop.</p>
+
+        <div class="action-box">
+          <h4><i data-lucide="check-circle" width="18" height="18"></i> Action Plan for Next Harvest:</h4>
+          <ul>
+            <li>Harvest delicate vegetables late afternoon, cool overnight, and transport pre-dawn.</li>
+            <li>Pack produce in ventilated plastic crates instead of heavy gunny sacks to prevent compression bruising.</li>
+            <li>Use the FarmSaathi Live Rate Tracker before choosing which nearby mandi to target.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 1,
+      title: 'How to Read Your Soil Health Card & Save ₹3,500/Acre on Fertilizers',
+      excerpt: 'Stop guessing N-P-K ratios! Decode your soil lab parameters to supply exactly what your soil craves.',
+      category: 'soil',
+      categoryLabel: 'Soil Science',
+      badgeColor: '#c68b2f',
+      author: 'Soil Health Lab',
+      date: 'Apr 28, 2026',
+      readTime: '6 min read',
+      isFeatured: false,
+      content: `
+        <p class="lead-text">Over-applying Urea and DAP doesn't just waste hard-earned money—it hardens topsoil, burns beneficial microbial fungi, and locks up micronutrients.</p>
+
+        <h3>Key Values Demystified</h3>
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Test Parameter</th>
+              <th>Optimal Range</th>
+              <th>What It Means For Your Crop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>pH Value</strong></td>
+              <td>6.5 – 7.5</td>
+              <td>If above 8.0 (Alkaline), Zinc and Iron become unabsorbable even if added!</td>
+            </tr>
+            <tr>
+              <td><strong>Organic Carbon (OC)</strong></td>
+              <td>0.50% - 0.75%+</td>
+              <td>The engine of soil life. High OC holds 4x more water during dry spells.</td>
+            </tr>
+            <tr>
+              <td><strong>Electrical Conductivity</strong></td>
+              <td>&lt; 1.0 dS/m</td>
+              <td>Measures salt build-up. High EC signals fertilizer overuse or salty water.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="action-box">
+          <h4><i data-lucide="zap" width="18" height="18"></i> Immediate Smart Fixes:</h4>
+          <p>If your Organic Carbon is low (&lt;0.5%), mix 2 tons of well-decomposed FYM or vermicompost with <strong>Pseudomonas fluorescens</strong> bio-fertilizer prior to sowing.</p>
+        </div>
+      `
+    },
+    {
+      id: 2,
+      title: 'Zero-Electricity Onion & Potato Storage Solutions',
+      excerpt: 'Prevent weight loss and rotting during monsoon months with simple airflow thermodynamics.',
+      category: 'storage',
+      categoryLabel: 'Post-Harvest',
+      badgeColor: '#3B82F6',
+      author: 'Post-Harvest Eng.',
+      date: 'Apr 20, 2026',
+      readTime: '4 min read',
+      isFeatured: false,
+      content: `
+        <p class="lead-text">Monsoon humidity can cause up to 35% weight loss due to rotting and sprouting. Traditional low-cost ventilation adjustments can cut this loss down under 8%.</p>
+
+        <h3>The 3 Golden Rules of Aerated Storage</h3>
+        <ol class="step-list">
+          <li><strong>Elevated Bamboo/Slotted Wooden Beds:</strong> Store crops at least 1.5 feet off the floor to allow air suction beneath the stack.</li>
+          <li><strong>Never Exceed 3.5 Feet Stacking Height:</strong> Deep piles create heat pockets in the bottom layers that trigger rapid rot.</li>
+          <li><strong>Curing Before Stacking:</strong> Shade-cure onions for 10-12 days until the outer neck skin is bone dry before moving into main storage.</li>
+        </ol>
+      `
+    },
+    {
+      id: 3,
+      title: 'Early Blight Detection: Catch It 7 Days Before Damage Appears',
+      excerpt: 'Learn the exact early leaf signatures on tomato and potato crops before spots turn catastrophic.',
+      category: 'soil',
+      categoryLabel: 'Crop Protection',
+      badgeColor: '#8B5CF6',
+      author: 'Pathology Advisory',
+      date: 'Apr 12, 2026',
+      readTime: '5 min read',
+      isFeatured: false,
+      content: `
+        <p class="lead-text">Early Blight (<em>Alternaria solani</em>) usually starts undetected on the lower older leaves closest to damp soil.</p>
+
+        <div class="article-hero-box" style="background: rgba(139, 92, 246, 0.1); border-color: #8B5CF6;">
+          <strong>Targetboard Visual Marker:</strong> Look for dark brown spots surrounded by yellow halos with concentric ring lines—similar to a bullseye target.
+        </div>
+
+        <h3>Prevention Protocol:</h3>
+        <ul>
+          <li><strong>Mulching:</strong> Cover soil with straw or plastic film so fungal spores in soil don't splash onto leaves during rain/irrigation.</li>
+          <li><strong>Bottom Leaf Pruning:</strong> Strip lower foliage up to 10 inches above soil level once plant matures.</li>
+          <li><strong>Biological Spray:</strong> Use <em>Trichoderma viride</em> (5g/liter) early as preventive canopy defense.</li>
+        </ul>
+      `
+    },
+    {
+      id: 4,
+      title: 'PM-KISAN Scheme Walkthrough: Getting Your Instalments Without Delays',
+      excerpt: 'Fix e-KYC mismatches, Aadhaar seedings, and land record approvals step-by-step.',
+      category: 'schemes',
+      categoryLabel: 'Govt Benefits',
+      badgeColor: '#EF4444',
+      author: 'Policy Helpdesk',
+      date: 'Apr 05, 2026',
+      readTime: '4 min read',
+      isFeatured: false,
+      content: `
+        <p class="lead-text">The PM-KISAN program provides ₹6,000 yearly in 3 equal installments. Over 15% of registered farmers face stuck payments due to small data mismatches.</p>
+
+        <h3>3 Common Failure Points & Quick Fixes</h3>
+        <div class="action-box">
+          <h4>1. Aadhaar Name Discrepancy</h4>
+          <p>Even a missing middle name between your bank passbook and Aadhaar blocks transaction routing. Update your profile using the PM-KISAN portal 'Edit Aadhaar Details' tab.</p>
+
+          <h4>2. NPCI Bank Seeding</h4>
+          <p>Aadhaar linking is not enough—ensure your bank account has <strong>NPCI Direct Benefit Transfer (DBT)</strong> explicitly mapped.</p>
+
+          <h4>3. Land Record (Khata/Khasra) Mapping</h4>
+          <p>Verify that your state land portal (e.g., AnyRoR/Bhulekh) owner ID is mapped to your applicant registration ID.</p>
+        </div>
+      `
+    },
+    {
+      id: 5,
+      title: 'Direct-to-Consumer (D2C) Produce Sales: Double Your Profit Margins',
+      excerpt: 'How apartment tie-ups, WhatsApp cataloguing, and community supply routes work in reality.',
+      category: 'mandi',
+      categoryLabel: 'Agri-Commerce',
+      badgeColor: '#F5A623',
+      author: 'FarmSaathi Trade Network',
+      date: 'Mar 26, 2026',
+      readTime: '5 min read',
+      isFeatured: false,
+      content: `
+        <p class="lead-text">When you sell through traditional chains, 3 to 4 intermediaries take up to 40% of consumer spend. Direct urban delivery lets you split the savings with buyers.</p>
+
+        <h3>Step-by-Step Urban Route Model</h3>
+        <ol class="step-list">
+          <li><strong>Target Housing Societies:</strong> Partner with 2-3 urban apartment management committees for weekly pre-ordered supply stalls.</li>
+          <li><strong>Pre-Orders via Digital Catalogs:</strong> Gather orders via WhatsApp broadcast every Tuesday for Thursday morning delivery to harvest only what is sold.</li>
+          <li><strong>Quality Guarantee:</strong> Offer no-questions-asked replacements for bruised items on the next cycle—it builds lifetime customer trust.</li>
+        </ol>
+      `
+    }
+  ];
+
+  // Render Grid & Featured
+  function renderArticles() {
+    const query = document.getElementById('blogSearch').value.toLowerCase();
+    
+    const filtered = SEED_POSTS.filter(p => {
+      const matchesCat = (activeCategory === 'all' || p.category === activeCategory);
+      const matchesSearch = p.title.toLowerCase().includes(query) || 
+                            p.excerpt.toLowerCase().includes(query) ||
+                            p.categoryLabel.toLowerCase().includes(query);
+      return matchesCat && matchesSearch;
+    });
+
+    // Featured Article Logic
+    const featuredContainer = document.getElementById('featuredPostContainer');
+    const featured = SEED_POSTS.find(p => p.isFeatured);
+
+    if (featured && activeCategory === 'all' && !query) {
+      featuredContainer.style.display = 'block';
+      featuredContainer.innerHTML = `
+        <div class="featured-card" onclick="openBlogModal(${featured.id})">
+          <div class="featured-banner" style="background: linear-gradient(135deg, ${featured.badgeColor}22, ${featured.badgeColor}66);">
+            <i data-lucide="award" width="60" height="60" style="color:${featured.badgeColor}"></i>
+            <span class="featured-badge-pill">Featured Guide</span>
+          </div>
+          <div class="featured-content">
+            <div class="card-meta">
+              <span class="cat-tag" style="background:${featured.badgeColor}15; color:${featured.badgeColor}">${featured.categoryLabel}</span>
+              <span>${featured.date}</span> • <span>${featured.readTime}</span>
+            </div>
+            <h2>${featured.title}</h2>
+            <p>${featured.excerpt}</p>
+            <button class="read-btn-primary" style="background:${featured.badgeColor}">Read Complete Guide <i data-lucide="arrow-right" width="16" height="16"></i></button>
+          </div>
+        </div>
+      `;
+    } else {
+      featuredContainer.style.display = 'none';
+    }
+
+    // Grid Articles
+    const grid = document.getElementById('blogGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="no-results">
+          <i data-lucide="book-open-check" width="48" height="48"></i>
+          <h3>No matching guides found</h3>
+          <p>Try searching for other terms like "soil", "mandi", or "storage".</p>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = filtered.map(p => `
+        <div class="blog-card" onclick="openBlogModal(${p.id})">
+          <div class="card-header-visual" style="background: linear-gradient(135deg, ${p.badgeColor}15, ${p.badgeColor}35);">
+            <i data-lucide="sprout" width="36" height="36" style="color:${p.badgeColor};"></i>
+            <span class="blog-read-badge">Explore <i data-lucide="arrow-right" width="12" height="12"></i></span>
+          </div>
+          <div class="body">
+            <div class="card-meta">
+              <span class="cat-tag" style="background:${p.badgeColor}18; color:${p.badgeColor}">${p.categoryLabel}</span>
+              <span>${p.readTime}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p class="text-muted">${p.excerpt}</p>
+            <div class="card-footer">
+              <span class="author-txt">${p.author}</span>
+              <span class="date-txt">${p.date}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // Filter Event Handlers
+  function setCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderArticles();
+  }
+
+  function filterPosts() {
+    renderArticles();
+  }
+
+  // Modal Article Reader Handlers
+  function openBlogModal(id) {
+    const post = SEED_POSTS.find(p => p.id === id);
+    if (!post) return;
+
+    const modalBody = document.getElementById('blogModalBody');
+    modalBody.innerHTML = `
+      <div class="blog-modal-header" style="background: linear-gradient(135deg, ${post.badgeColor}15, ${post.badgeColor}30);">
+        <div class="card-meta" style="margin-bottom:8px;">
+          <span class="cat-tag" style="background:${post.badgeColor}; color:#fff">${post.categoryLabel}</span>
+          <span>${post.date}</span> • <span>${post.readTime}</span>
+        </div>
+        <h2>${post.title}</h2>
+        <div class="author-bar">
+          <i data-lucide="user-check" width="16" height="16"></i> Verified Advice by <strong>${post.author}</strong>
+        </div>
+      </div>
+      <div class="blog-modal-article">
+        ${post.content}
+      </div>
+    `;
+
+    document.getElementById('blogModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (window.lucide) lucide.createIcons();
+
+    // Setup scroll reading indicator inside modal
+    const modalContent = document.querySelector('.blog-modal-content');
+    modalContent.onscroll = function() {
+      const winScroll = modalContent.scrollTop;
+      const height = modalContent.scrollHeight - modalContent.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById("readProgress").style.width = scrolled + "%";
+    };
+  }
+
+  function closeBlogModalDirect() {
+    document.getElementById('blogModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+    document.getElementById("readProgress").style.width = "0%";
+  }
+
+  function closeBlogModal(e) {
+    if (e.target.id === 'blogModal') {
+      closeBlogModalDirect();
+    }
+  }
+
+console.log("BLOG LOADED");
+console.log(SEED_POSTS);
+
+setTimeout(() => {
+    renderArticles();
+}, 500);
+</script>
+</body>
+</html>

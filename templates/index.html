@@ -1,0 +1,891 @@
+{% extends "base.html" %}
+
+{% block title %}FarmSaathi — Smart Farming Platform{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+/* =========================================================
+   EXTREME UI UPGRADE: GLASSMORPHISM & TECH CARDS
+========================================================= */
+
+.feature-section-wrapper {
+  position: relative;
+  padding: 80px 0;
+  background: radial-gradient(circle at 50% 20%, rgba(46, 125, 50, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.feature-section-title h2 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1b4332 0%, #2e7d32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.8px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 28px;
+  margin-top: 50px;
+}
+
+/* Glassmorphism Dynamic Card */
+.feature-card {
+  background: rgba(243, 231, 231, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(224, 231, 255, 0.8);
+  border-radius: 24px !important;
+  padding: 32px 26px;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+}
+
+/* Hover Elevation & Radiant Glow */
+.feature-card:hover {
+  transform: translateY(-12px) scale(1.02);
+  border-color: rgba(46, 125, 50, 0.4);
+  box-shadow: 0 25px 45px -12px rgba(46, 125, 50, 0.22);
+}
+
+/* Ambient Corner Glow Effect on Hover */
+.feature-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(76, 175, 80, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+  transition: opacity 0.4s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feature-card:hover::after {
+  opacity: 1;
+}
+
+/* Glowing Top Gradient Bar */
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #b4da08, #2e7d32, #10b981);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+/* High-Tech Icon Badge */
+.feature-icon-badge {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  transition: all 0.4s ease;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6);
+}
+
+.feature-card:hover .feature-icon-badge {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+/* Status Micro Tags (AI, Live, Sync) */
+.tech-tag {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.tag-ai { background: rgba(91, 33, 182, 0.1); color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.2); }
+.tag-live { background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(5, 150, 105, 0.2); }
+.tag-sync { background: rgba(30, 64, 175, 0.1); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.2); }
+
+/* Live Pulsing Dot Indicator */
+.pulse-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10b981;
+  margin-right: 5px;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse-ring 1.6s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+@keyframes pulse-ring {
+  to {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+.feature-card h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  font-size: 0.94rem;
+  color: #4b5563;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Sliding Interactive Arrow Link */
+.card-arrow {
+  margin-top: 22px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #2e7d32;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.7;
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover .card-arrow {
+  opacity: 1;
+  color: #1b4332;
+  transform: translateX(6px);
+}
+
+/* Floating AI Chat Button */
+.floating-chat-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, #b4da08, #33a510);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(198, 190, 25, 0.5);
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  animation: glowPulse 2s infinite;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+.floating-chat-btn:hover {
+  transform: scale(1.12) rotate(5deg);
+}
+.floating-chat-btn img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+@keyframes glowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 82, 8, 0.7); }
+  70% { box-shadow: 0 0 0 18px rgba(255, 142, 83, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 142, 83, 0); }
+}
+
+/* =========================================================
+   ADVANCED "WHY CHOOSE FARMSAATHI" SECTION
+========================================================= */
+.why-choose-hero {
+  position: relative;
+  width: 100%;
+  min-height: 650px;
+  background: url('https://plain-apac-prod-public.komododecks.com/202607/26/00NHEjKBnWJHKJd7NWMO/image.jpg') center 15%/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 20px 0;
+  overflow: hidden;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.why-choose-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.65) 100%);
+  z-index: 1;
+}
+
+.why-choose-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+}
+
+.why-choose-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ccff00;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.why-choose-title {
+  color: #ffffff;
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 50px 0;
+  text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.nodes-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.node-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 180px;
+  transition: transform 0.3s ease;
+}
+
+.node-item:hover {
+  transform: translateY(-6px);
+}
+
+.node-circle-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.node-sunburst {
+  position: absolute;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(204, 255, 0, 0.6);
+  animation: spinRays 20s linear infinite;
+}
+
+@keyframes spinRays {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.node-circle {
+  width: 52px;
+  height: 52px;
+  background: #b4da08;
+  color: #1a3800;
+  font-size: 1.35rem;
+  font-weight: 900;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(180, 218, 8, 0.6);
+  position: relative;
+  z-index: 2;
+}
+
+.node-label {
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  margin: 0;
+}
+
+.tractor-track {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+}
+
+.moving-tractor {
+  position: absolute;
+  bottom: 15px;
+  left: -320px;
+  height: 1700px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+  will-change: transform;
+}
+
+/* =========================================================
+   FAQ ACCORDION STYLES (PASTEL COLORS & CLICK TO REVEAL)
+========================================================= */
+.faq-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin: 18px 0 6px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-search-box:focus-within {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+}
+
+.faq-search-box i { color: var(--text-muted, #6b7280); flex-shrink: 0; }
+
+.faq-search-box input {
+  border: none; outline: none; background: transparent; width: 100%;
+  font-family: inherit; font-size: 14px; color: var(--text, #1f2937);
+}
+
+.faq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+
+.faq-tab {
+  border: 1px solid var(--border, #e5e7eb);
+  background: var(--surface, #ffffff);
+  color: var(--text, #1f2937);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.faq-tab:hover { border-color: #2e7d32; color: #2e7d32; }
+.faq-tab.active { background: #2e7d32; border-color: #2e7d32; color: #ffffff; }
+
+.faq-count { font-size: 13px; color: var(--text-muted, #6b7280); margin-bottom: 14px; }
+
+.accordion-item {
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+}
+
+/* Category Colored Light Cards */
+.accordion-item.cat-selling { background: #f0fdf4; border-color: #dcfce7; }
+.accordion-item.cat-selling .faq-cat-ic { background: #dcfce7; color: #15803d; }
+
+.accordion-item.cat-buying { background: #f0f9ff; border-color: #e0f2fe; }
+.accordion-item.cat-buying .faq-cat-ic { background: #e0f2fe; color: #0369a1; }
+
+.accordion-item.cat-pricing { background: #fffbeeb0; border-color: #fef3c7; }
+.accordion-item.cat-pricing .faq-cat-ic { background: #fef3c7; color: #b45309; }
+
+.accordion-item.cat-account { background: #faf5ff; border-color: #f3e8ff; }
+.accordion-item.cat-account .faq-cat-ic { background: #f3e8ff; color: #6b21a8; }
+
+.accordion-item:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+
+.accordion-q {
+  display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+  cursor: pointer; font-weight: 600; font-size: 14.5px;
+}
+
+.accordion-q .q-text { flex: 1; color: var(--text, #1f2937); }
+
+.faq-cat-ic {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.accordion-q i[data-lucide="chevron-down"] {
+  transition: transform 0.3s ease;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Reduce top margin and padding for content sections */
+.section {
+  padding-top: 20px !important;
+  margin-top: 0 !important;
+}
+
+/* Hidden by default until click */
+.accordion-a {
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 18px;
+  color: var(--text-muted, #6b7280);
+  font-size: 13.5px;
+  line-height: 1.55;
+  transition: max-height 0.35s cubic-bezier(0, 1, 0, 1), padding 0.3s ease, opacity 0.25s ease;
+  opacity: 0;
+}
+
+/* Expanded state on click */
+.accordion-item.open {
+  background: #ffffff !important;
+  border-color: #2e7d32 !important;
+  box-shadow: 0 10px 25px -5px rgba(46, 125, 50, 0.15) !important;
+}
+
+.accordion-item.open .accordion-q i[data-lucide="chevron-down"] {
+  transform: rotate(180deg);
+  color: #2e7d32;
+}
+
+.accordion-item.open .accordion-a {
+  max-height: 300px;
+  padding: 0 18px 18px 62px;
+  opacity: 1;
+}
+
+.faq-empty { text-align: center; padding: 40px 0; color: var(--text-muted, #6b7280); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== Hero Section ===== -->
+<section class="hero">
+  <video autoplay muted loop playsinline class="hero-video">
+    <source src="{{ url_for('static', filename='videos/dashboard.mp4') }}" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-badge">🌱 Smart Farming · स्मार्ट खेती</span>
+    <h1>FarmSaathi</h1>
+    <p>Your farming companion — live mandi prices, AI crop care, weather advisories, and a direct line to customers. No middlemen, fair prices.</p>
+    <div class="hero-actions" id="heroActions">
+      <a href="{{ url_for('marketplace') }}" class="btn btn-accent">Buy Produce</a>
+      <a href="{{ url_for('signup_page') }}" class="btn btn-outline-white">Sign Up</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Stats Bar ===== -->
+<div class="container stats-bar">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="num">12,000+</div><div class="lbl">Active Farmers</div></div>
+    <div class="stat-card"><div class="num">8,500+</div><div class="lbl">Products Listed</div></div>
+    <div class="stat-card"><div class="num">350+</div><div class="lbl">Mandi Markets</div></div>
+    <div class="stat-card"><div class="num">15,000+</div><div class="lbl">Crops Diagnosed</div></div>
+  </div>
+</div>
+
+<!-- ===== ADVANCED: Why Choose FarmSaathi Section ===== -->
+<section class="why-choose-hero" id="whyChooseSection">
+  <div class="why-choose-overlay"></div>
+
+  <div class="why-choose-content">
+    <div class="why-choose-tag">🌱 Why to Choose FarmSaathi</div>
+    <h2 class="why-choose-title">Smart Farming Starts With FarmSaathi </h2>
+
+    <div class="nodes-container">
+      <div class="node-item">
+        <div class="node-circle-wrap">
+          <div class="node-sunburst"></div>
+          <div class="node-circle">01</div>
+        </div>
+        <p class="node-label">Live Mandi Rates</p>
+      </div>
+
+      <div class="node-item" style="margin-top: 25px;">
+        <div class="node-circle-wrap">
+          <div class="node-sunburst"></div>
+          <div class="node-circle">02</div>
+        </div>
+        <p class="node-label">Direct Farmer-to-Customer</p>
+      </div>
+
+      <div class="node-item">
+        <div class="node-circle-wrap">
+          <div class="node-sunburst"></div>
+          <div class="node-circle">03</div>
+        </div>
+        <p class="node-label">Smart Weather Updates</p>
+      </div>
+
+      <div class="node-item" style="margin-top: 25px;">
+        <div class="node-circle-wrap">
+          <div class="node-sunburst"></div>
+          <div class="node-circle">04</div>
+        </div>
+        <p class="node-label">AI Crop Doctor</p>
+      </div>
+
+      <div class="node-item">
+        <div class="node-circle-wrap">
+          <div class="node-sunburst"></div>
+          <div class="node-circle">05</div>
+        </div>
+        <p class="node-label">Smart Farming Ecosystem</p>
+      </div>
+    </div>
+  </div>
+<br>
+  <div class="tractor-track">
+    <img 
+      src="{{ url_for('static', filename='images/tractor-removebg-preview.png') }}" 
+      alt="FarmSaathi Tractor" 
+      class="moving-tractor" 
+      id="scrollTractor"
+      style="height: 430px !important; position: relative !important; top: 55px !important;"
+      onerror="this.src='https://png.pngtree.com/png-vector/20230928/ourmid/pngtree-green-farm-tractor-png-image_10149728.png'"
+    />
+</div>
+</section>
+
+<!-- ===== EXTREME FEATURE GRID ===== -->
+<div class="feature-section-wrapper">
+  <section class="container">
+    <div class="page-head text-center feature-section-title">
+      <h2>Everything a farmer needs, in one place</h2>
+      <p class="sub">From selling produce to protecting your crop, FarmSaathi covers the whole season.</p>
+    </div>
+
+    <div class="feature-grid">
+      <!-- Buy Produce -->
+      <a href="{{ url_for('marketplace') }}" class="feature-card">
+        <span class="tech-tag tag-live"><span class="pulse-dot"></span>Direct</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#E8F5E9; color:#2E7D32;">
+            <i data-lucide="shopping-basket" size="27"></i>
+          </div>
+          <h3>Buy Produce</h3>
+          <p>Browse fresh produce straight from local farms with zero middleman overhead.</p>
+        </div>
+        <div class="card-arrow">Explore Marketplace &rarr;</div>
+      </a>
+
+      <!-- Mandi Rates -->
+      <a href="{{ url_for('mandi_rates') }}" class="feature-card">
+        <span class="tech-tag tag-live"><span class="pulse-dot"></span>Live</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#FEF3D9; color:#8A5A0A;">
+            <i data-lucide="trending-up" size="28"></i>
+          </div>
+          <h3>Mandi Rates</h3>
+          <p>Real-time price tracking with 14-day trend analytics across regional APMCs.</p>
+        </div>
+        <div class="card-arrow">Check Rates &rarr;</div>
+      </a>
+
+      <!-- Crop Doctor (AI Tag) -->
+      <a href="{{ url_for('crop_doctor') }}" class="feature-card">
+        <span class="tech-tag tag-ai">&#x2728; AI Diagnostic</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#EDE9FE; color:#5B21B6;">
+            <i data-lucide="stethoscope" size="28"></i>
+          </div>
+          <h3>Crop Doctor</h3>
+          <p>Upload a leaf image for instant computer-vision disease and pest analysis.</p>
+        </div>
+        <div class="card-arrow">Diagnose Crop &rarr;</div>
+      </a>
+
+      <!-- Weather -->
+      <a href="{{ url_for('weather') }}" class="feature-card">
+        <span class="tech-tag tag-sync">7-Day Radar</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#DBEAFE; color:#1E40AF;">
+            <i data-lucide="cloud-sun" size="28"></i>
+          </div>
+          <h3>Weather Advisory</h3>
+          <p>Hyper-local forecast paired with actionable farming & spraying guidance.</p>
+        </div>
+        <div class="card-arrow">View Advisory &rarr;</div>
+      </a>
+
+      <!-- Mandi Map -->
+      <a href="{{ url_for('mandi_map') }}" class="feature-card">
+        <span class="tech-tag tag-live">GPS Distance</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#E8F5E9; color:#2E7D32;">
+            <i data-lucide="map-pin" size="28"></i>
+          </div>
+          <h3>Mandi Map</h3>
+          <p>Locate nearby markets sorted by live travel distance and payout rates.</p>
+        </div>
+        <div class="card-arrow">Locate Mandi &rarr;</div>
+      </a>
+
+      <!-- Storage Advisor -->
+      <a href="{{ url_for('storage_advisor') }}" class="feature-card">
+        <span class="tech-tag tag-sync">Smart Calc</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#FEE2E2; color:#991B1B;">
+            <i data-lucide="package" size="28"></i>
+          </div>
+          <h3>Storage Advisor</h3>
+          <p>Sell, hold, or transport — calculate profit margins based on holding costs.</p>
+        </div>
+        <div class="card-arrow">Optimize Profit &rarr;</div>
+      </a>
+
+      <!-- Community -->
+      <a href="{{ url_for('community') }}" class="feature-card">
+        <span class="tech-tag tag-live">Active Forum</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#FEF3D9; color:#8A5A0A;">
+            <i data-lucide="users" size="28"></i>
+          </div>
+          <h3>Community</h3>
+          <p>Connect with agricultural experts and peer farmers for field advice.</p>
+        </div>
+        <div class="card-arrow">Join Discussion &rarr;</div>
+      </a>
+
+      <!-- Govt Schemes -->
+      <a href="{{ url_for('schemes') }}" class="feature-card">
+        <span class="tech-tag tag-sync">5+ Schemes</span>
+        <div>
+          <div class="feature-icon-badge" style="background:#DBEAFE; color:#1E40AF;">
+            <i data-lucide="shield" size="28"></i>
+          </div>
+          <h3>Govt Schemes</h3>
+          <p>Simplified eligibility checks and step-by-step assistance for subsidies.</p>
+        </div>
+        <div class="card-arrow">Check Benefits &rarr;</div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<!-- ===== TOMATO TREND & WHY FARMSAATHI SECTION ===== -->
+<section class="section container" style="margin-top: 2px; padding-top: 0;">
+  <div class="grid" style="grid-template-columns:1fr 1fr;">
+    <div class="card">
+      <div class="card-title">
+        <h3>Tomato Price Trend</h3>
+        <span class="badge badge-green">Last 7 days</span>
+      </div>
+      <canvas id="homeTrendChart" height="180"></canvas>
+    </div>
+    <div class="gradient-card">
+      <h3 style="color:#fff;">Why FarmSaathi?</h3>
+      <ul style="list-style:none; margin-top:14px;">
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> No middlemen — sell direct to customers</li>
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> Live mandi prices across 350+ markets</li>
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> AI crop disease detection in seconds</li>
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> Transparent, distance-based delivery fees</li>
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> Works in Hindi, English, Gujarati & Telugu</li>
+        <li style="padding:8px 0; display:flex; gap:10px;"><i data-lucide="check-circle" width="18" height="18"></i> Government scheme eligibility, simplified</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ALL FAQS HOME SECTION ===== -->
+<section class="container" style="margin-top: 60px; margin-bottom: 60px; max-width: 820px;">
+  <div class="page-head text-center">
+    <h2 style="font-size: 2.2rem; font-weight: 800; color: #1b4332; margin-bottom: 8px;">Frequently Asked Questions</h2>
+    <p class="sub" style="color: #64748b; font-size: 1rem;">Everything you need to know about buying, selling, and using FarmSaathi.</p>
+  </div>
+
+  <!-- Search Input -->
+  <div class="faq-search-box">
+    <i data-lucide="search" width="18" height="18"></i>
+    <input type="text" id="homeFaqSearch" placeholder="Search questions...">
+  </div>
+
+  <!-- Category Filter Tabs -->
+  <div class="faq-tabs" id="homeFaqTabs"></div>
+  <div class="faq-count" id="homeFaqCount"></div>
+
+  <!-- FAQ Accordion Output -->
+  <div id="homeFaqList"></div>
+</section>
+
+<!-- ===== Floating AI Chat Button ===== -->
+<a href="{{ url_for('farmer_ai_chat') }}" class="floating-chat-btn" title="AI Kisaan Saathi">
+  <img src="https://cdn-icons-png.flaticon.com/512/6461/6461351.png" alt="AI Bot">
+</a>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('home');
+  applyI18n();
+
+  const u = Auth.currentUser();
+  if(u && u.role==='farmer'){
+    document.getElementById('heroActions').innerHTML = `
+      <a href="{{ url_for('sell_produce') }}" class="btn btn-accent">Sell Produce</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-white">Go to Dashboard</a>`;
+  } else if(u){
+    document.getElementById('heroActions').innerHTML = `
+      <a href="{{ url_for('marketplace') }}" class="btn btn-accent">Buy Produce</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-white">Go to Dashboard</a>`;
+  }
+
+  /* SMOOTH SCROLL DRIVEN TRACTOR MOVEMENT */
+  window.addEventListener('scroll', () => {
+    const section = document.getElementById('whyChooseSection');
+    const tractor = document.getElementById('scrollTractor');
+    if (!section || !tractor) return;
+
+    const rect = section.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+
+    if (rect.top < windowHeight && rect.bottom > 0) {
+      const progress = (windowHeight - rect.top) / (windowHeight + rect.height);
+      const boundedProgress = Math.max(0, Math.min(1, progress));
+      const distance = window.innerWidth + 350;
+      const translateX = boundedProgress * distance;
+
+      tractor.style.transform = `translateX(${translateX}px)`;
+    }
+  });
+
+  (async ()=>{
+    const prices = await DB.prices.getRecent(2000);
+    const tomato = prices.filter(p=>p.crop_name==='Tomato');
+    const byDate = {};
+    tomato.forEach(p=>{ (byDate[p.price_date] = byDate[p.price_date]||[]).push(p.modal_price); });
+    const dates = Object.keys(byDate).sort().slice(-7);
+    const avg = dates.map(d=> Math.round(byDate[d].reduce((a,b)=>a+b,0)/byDate[d].length));
+    new Chart(document.getElementById('homeTrendChart'), {
+      type:'line',
+      data:{ labels: dates.map(d=>d.slice(5)), datasets:[{ label:'Modal Price (₹/quintal)', data: avg, borderColor:'#2E7D32', backgroundColor:'rgba(46,125,50,0.1)', fill:true, tension:.35 }] },
+      options:{ plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:false } } }
+    });
+  })();
+
+  /* =========================================================
+     FAQ Dynamic Filtering & Click Accordion Handler
+  ========================================================= */
+  document.addEventListener('DOMContentLoaded', function () {
+    const CATEGORIES = {
+      selling: { label: 'Selling', icon: 'tractor' },
+      buying: { label: 'Buying', icon: 'shopping-cart' },
+      pricing: { label: 'Pricing & Delivery', icon: 'truck' },
+      account: { label: 'Account', icon: 'user' },
+    };
+
+    const FAQS = [
+      { cat: 'selling', q: 'How do I sell my produce on FarmSaathi?', a: 'Sign up as a Farmer, then go to Sell Produce to list your crop with quantity, price, and photos. Customers can find and order it directly from the Marketplace.' },
+      { cat: 'selling', q: 'Is there a fee for farmers to list produce?', a: 'No — listing your produce on FarmSaathi is completely free.' },
+      { cat: 'buying', q: 'How do I place an order?', a: 'Browse the Marketplace, add items to your cart, and check out with your delivery address — you\'ll see the total and delivery fee before confirming.' },
+      { cat: 'buying', q: 'How do I track my order?', a: 'Go to Orders from your account menu to see the live status of every order you have placed.' },
+      { cat: 'pricing', q: 'How are mandi prices calculated?', a: 'We pull daily modal, minimum, and maximum prices per crop from tracked APMC markets, updated regularly.' },
+      { cat: 'pricing', q: 'How does delivery pricing work?', a: 'Delivery fees are calculated based on the distance between the farmer and the delivery address, shown at checkout before you confirm.' },
+      { cat: 'account', q: 'Can I use FarmSaathi in my local language?', a: 'Yes — use the language switcher (globe icon) in the top navigation to switch between English, Hindi, Gujarati, and Telugu.' },
+      { cat: 'account', q: 'Can I switch between being a farmer and a customer?', a: 'Your role is set at signup. To use both, you can create a second account with a different email.' },
+    ];
+
+    let activeCat = 'all';
+    let searchTerm = '';
+
+    const tabsEl = document.getElementById('homeFaqTabs');
+    if (tabsEl) {
+      tabsEl.innerHTML = ['<button class="faq-tab active" data-cat="all">All</button>']
+        .concat(Object.entries(CATEGORIES).map(([key, c]) => `<button class="faq-tab" data-cat="${key}">${c.label}</button>`))
+        .join('');
+
+      tabsEl.querySelectorAll('.faq-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabsEl.querySelectorAll('.faq-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCat = btn.getAttribute('data-cat');
+          renderHomeFaqs();
+        });
+      });
+    }
+
+    const searchInput = document.getElementById('homeFaqSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchTerm = e.target.value.trim().toLowerCase();
+        renderHomeFaqs();
+      });
+    }
+
+    function renderHomeFaqs() {
+      const filtered = FAQS.filter(f => {
+        const matchesCat = activeCat === 'all' || f.cat === activeCat;
+        const matchesSearch = !searchTerm || f.q.toLowerCase().includes(searchTerm) || f.a.toLowerCase().includes(searchTerm);
+        return matchesCat && matchesSearch;
+      });
+
+      const countEl = document.getElementById('homeFaqCount');
+      if (countEl) countEl.textContent = `${filtered.length} question${filtered.length === 1 ? '' : 's'}`;
+
+      const el = document.getElementById('homeFaqList');
+      if (!el) return;
+
+      if (!filtered.length) {
+        el.innerHTML = `<div class="faq-empty"><i data-lucide="search-x" width="32" height="32" style="margin-bottom:10px;"></i><div>No questions match "${searchTerm}".</div></div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      el.innerHTML = filtered.map((f, i) => `
+        <div class="accordion-item cat-${f.cat}" id="homeAcc${i}">
+          <div class="accordion-q" onclick="toggleHomeAcc(${i})">
+            <span class="faq-cat-ic"><i data-lucide="${CATEGORIES[f.cat].icon}" width="16" height="16"></i></span>
+            <span class="q-text">${f.q}</span>
+            <i data-lucide="chevron-down" width="18" height="18"></i>
+          </div>
+          <div class="accordion-a">${f.a}</div>
+        </div>`).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.toggleHomeAcc = function(i) {
+      const target = document.getElementById('homeAcc' + i);
+      if (target) {
+        target.classList.toggle('open');
+      }
+    };
+
+    renderHomeFaqs();
+  });
+</script>
+{% endblock %}

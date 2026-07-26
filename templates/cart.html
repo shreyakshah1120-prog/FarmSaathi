@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="page-head"><h1>Your Cart</h1></div>
+  <div id="cartContent"></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('marketplace');
+  applyI18n();
+
+  function render(){
+    const items = Cart.get();
+    if(items.length===0){
+      document.getElementById('cartContent').innerHTML = `
+        <div class="empty-state"><div class="ic"><i data-lucide="shopping-cart" width="36" height="36"></i></div>
+          <p>Your cart is empty</p>
+          <a href="/marketplace" class="btn btn-primary">Browse marketplace</a>
+        </div>`;
+      if(window.lucide) lucide.createIcons();
+      return;
+    }
+    const rowsHtml = items.map(i=>`
+      <div class="cart-row" data-id="${i.listing_id}">
+        <img src="${i.photo_url||stockImageFor(i.crop_name)}" alt="${i.crop_name}">
+        <div class="info">
+          <div style="font-weight:600;">${i.crop_name}</div>
+          <div class="text-muted" style="font-size:12.5px;">${i.location_name||''}</div>
+          <div style="color:var(--primary); font-weight:600; margin-top:4px;">${formatPrice(i.price_per_kg)}/kg</div>
+        </div>
+        <div class="qty-selector" style="margin:0;">
+          <button type="button" class="qty-minus">−</button>
+          <span class="qty-val">${i.quantity_kg}</span>kg
+          <button type="button" class="qty-plus">+</button>
+        </div>
+        <button class="icon-btn remove-btn" title="Remove"><i data-lucide="trash-2" width="16" height="16"></i></button>
+      </div>`).join('');
+
+    document.getElementById('cartContent').innerHTML = `
+      <div class="grid" style="grid-template-columns:2fr 1fr; align-items:start;">
+        <div class="card">${rowsHtml}</div>
+        <div class="card summary-card">
+          <div class="summary-row"><span>Items (${items.length})</span><span>${formatPrice(Cart.subtotal())}</span></div>
+          <div class="summary-row"><span>Delivery Fee</span><span class="text-muted">Calculated at checkout</span></div>
+          <div class="summary-row total"><span>Total</span><span>${formatPrice(Cart.subtotal())}</span></div>
+          <a href="/checkout" class="btn btn-primary btn-block" style="margin-top:14px;">Checkout →</a>
+        </div>
+      </div>`;
+    if(window.lucide) lucide.createIcons();
+
+    document.querySelectorAll('.cart-row').forEach(row=>{
+      const id = row.getAttribute('data-id');
+      row.querySelector('.qty-minus').addEventListener('click', ()=>{ const it=Cart.get().find(x=>String(x.listing_id)===String(id)); if(it) Cart.updateQty(id, it.quantity_kg-1); render(); renderNav('marketplace'); });
+      row.querySelector('.qty-plus').addEventListener('click', ()=>{ const it=Cart.get().find(x=>String(x.listing_id)===String(id)); if(it) Cart.updateQty(id, it.quantity_kg+1); render(); renderNav('marketplace'); });
+      row.querySelector('.remove-btn').addEventListener('click', ()=>{ Cart.remove(id); render(); renderNav('marketplace'); });
+    });
+  }
+  render();
+</script>
+{% endblock %}

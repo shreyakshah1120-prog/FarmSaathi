@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — FarmSaathi{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root {
+    --sidebar-bg: #1f4d33;
+    --sidebar-bg-2: #256a3f;
+    --sidebar-fg: #f1faf3;
+    --sidebar-muted: #b7d4c1;
+    --sidebar-border: rgba(255, 255, 255, 0.10);
+    --sidebar-hover: rgba(255, 255, 255, 0.08);
+    --sidebar-active: #2e7d32;
+    --accent: #66bb6a;
+    --accent-2: #a5d6a7;
+    --content-bg: #fcfbf8;
+    --text: #1c2a22;
+    --muted: #6b7a72;
+    --radius: 12px;
+    --sidebar-w: 260px;
+    --shadow: 0 8px 24px -8px rgba(46, 125, 50, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background: var(--content-bg);
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-2) 100%);
+    color: var(--sidebar-fg);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--sidebar-border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+  
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 16px; border-bottom: 1px solid var(--sidebar-border);
+  }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: var(--shadow);
+    color: #0f2a1a; font-weight: 800; font-size: 18px;
+  }
+  .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--sidebar-muted); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 2px; }
+
+  .nav { 
+    padding: 14px 10px; 
+    flex: 1; 
+    overflow-y: auto;
+  }
+  .nav-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--sidebar-muted); padding: 14px 12px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; margin: 2px 0; border-radius: 10px;
+    font-size: 15px; font-weight: 500; color: var(--sidebar-fg);
+    transition: background 0.15s ease;
+  }
+  .nav-item i, .nav-item svg { width: 20px; height: 20px; color: var(--accent-2); }
+  .nav-item:hover { background: var(--sidebar-hover); }
+  .nav-item.active {
+    background: var(--sidebar-active);
+    box-shadow: inset 3px 0 0 var(--accent-2);
+  }
+  .nav-item.active i, .nav-item.active svg { color: #fff; }
+
+  .sidebar-footer {
+    padding: 12px; border-top: 1px solid var(--sidebar-border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; color: #0f2a1a; font-weight: 700;
+  }
+  .user-name { font-size: 14px; font-weight: 600; line-height: 1.1; }
+  .user-role { font-size: 12px; color: var(--sidebar-muted); }
+
+  .content {
+    flex: 1;
+    padding: 24px 32px;
+    overflow-y: auto;
+  }
+
+  .dash-header { margin-bottom: 24px; }
+  .dash-header h2 { margin: 0; font-size: 24px; font-weight: 700; }
+  .dash-header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  .btn-link-action {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2e7d32;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary-sm {
+    background: var(--sidebar-active);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform 0.2s ease; z-index: 50; }
+    .sidebar.open { transform: translateX(0); }
+    .menu-btn {
+      position: fixed; top: 14px; left: 14px; z-index: 60;
+      background: var(--sidebar-bg); color: #fff; border: none;
+      width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: grid; place-items: center;
+    }
+    .content { padding: 70px 16px 24px; }
+  }
+  @media (min-width: 769px) { .menu-btn { display: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+  <i data-lucide="menu"></i>
+</button>
+
+<div class="app">
+  <!-- Dynamic Sidebar Navigation based on Role -->
+  <aside class="sidebar">
+    <a href="{{ url_for('home') }}" class="brand">
+      <div class="brand-logo"><i data-lucide="sprout"></i></div>
+      <div>
+        <div class="brand-title">FarmSaathi</div>
+        <div class="brand-sub" id="brandSub">Farming App</div>
+      </div>
+    </a>
+
+    <nav class="nav" id="sidebarNav">
+      <!-- Injected dynamically based on role -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar" id="userAvatar">U</div>
+      <div>
+        <div class="user-name" id="userName">User</div>
+        <div class="user-role" id="userRole">Location</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content">
+    <div class="dash-header">
+      <h2 id="welcomeMsg">Welcome back!</h2>
+      <p id="roleLine">Loading details...</p>
+    </div>
+
+    <div class="dash-stats" id="dashStats"></div>
+
+    <div class="dash-grid">
+      <!-- Left Column -->
+      <div>
+        <!-- Farmer-Specific: My Listings & Inventory -->
+        <div class="card" id="farmerListingsCard" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>My Produce Inventory</h3>
+            <a href="{{ url_for('sell_produce') }}" class="btn-primary-sm"><i data-lucide="plus" width="16" height="16"></i> Add Produce</a>
+          </div>
+          <div id="myListings"></div>
+        </div>
+
+        <!-- Farmer-Specific: Customer Orders Received -->
+        <div class="card hidden" id="farmerOrdersCard" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>Recent Received Customer Orders</h3>
+            <a href="{{ url_for('farmer_orders') }}" class="btn-link-action"><i data-lucide="eye" width="16" height="16"></i> View All</a>
+          </div>
+          <div id="farmerOrdersList"></div>
+        </div>
+
+        <!-- Customer-Specific: Recent Orders -->
+        <div class="card hidden" id="customerOrdersCard" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>My Recent Orders</h3>
+            <a href="{{ url_for('orders') }}" class="btn-link-action"><i data-lucide="eye" width="16" height="16"></i> View All</a>
+          </div>
+          <div id="recentOrders"></div>
+        </div>
+
+        <!-- Customer-Specific: Marketplace Suggestions -->
+        <div class="card hidden" id="customerShopCard" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>Fresh Produce Near You</h3>
+            <a href="{{ url_for('marketplace') }}" class="btn-link-action"><i data-lucide="shopping-basket" width="16" height="16"></i> Marketplace</a>
+          </div>
+          <div id="freshProduceList"></div>
+        </div>
+
+        <!-- Shared: Today's Mandi Rates -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>Today's Mandi Rates</h3>
+            <a href="{{ url_for('mandi_rates') }}" class="btn-link-action"><i data-lucide="eye" width="16" height="16"></i> View All</a>
+          </div>
+          <div id="mandiTiles"></div>
+        </div>
+
+        <!-- Shared: Price Trend Chart -->
+        <div class="card">
+          <div class="card-title">
+            <h3>Crop Price Trend (Tomato)</h3>
+          </div>
+          <canvas id="trendChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div class="weather-card" style="margin-bottom:24px;">
+          <div class="flex-between">
+            <div>
+              <div style="font-size:13px; opacity:.9;" id="weatherLoc">Vadodara, Gujarat</div>
+              <div style="font-size:36px; font-weight:700;">29°C</div>
+              <div style="font-size:13px; opacity:.9;">Partly Cloudy · Humidity 62%</div>
+            </div>
+            <i data-lucide="cloud-sun" width="48" height="48" style="opacity:.85;"></i>
+          </div>
+          <a href="{{ url_for('weather') }}" style="color:#fff; font-size:13px; display:inline-flex; align-items:center; gap:6px; margin-top:12px;">
+            <i data-lucide="calendar" width="16" height="16"></i> View 7-day forecast
+          </a>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-title">
+            <h3>Price Alerts & Notifications</h3>
+            <a href="{{ url_for('notifications') }}" class="btn-link-action"><i data-lucide="bell" width="16" height="16"></i> View All</a>
+          </div>
+          <div id="alertsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <h3>Quick Actions</h3>
+          </div>
+          <div class="quick-actions" id="quickActions"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  if(!Auth.requireLogin()) {}
+  renderNav('dashboard');
+  applyI18n();
+
+  const user = Auth.currentUser();
+  const isFarmer = user ? user.role === 'farmer' : true;
+
+  // Sidebar Links rendering based on Role
+  const sidebarNav = document.getElementById('sidebarNav');
+  if (isFarmer) {
+    document.getElementById('brandSub').textContent = 'Farmer Dashboard';
+    sidebarNav.innerHTML = `
+      <div class="nav-label">Farmer Menu</div>
+      <a class="nav-item active" href="/dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a class="nav-item" href="/sell-produce"><i data-lucide="sprout"></i>Sell & Manage Produce</a>
+      <a class="nav-item" href="/farmer/orders"><i data-lucide="package"></i>Received Orders</a>
+      <a class="nav-item" href="/mandi-rates"><i data-lucide="trending-up"></i>Mandi Rates</a>
+      <a class="nav-item" href="/profile"><i data-lucide="user-check"></i>My Profile</a>
+
+      <div class="nav-label">Smart Tools</div>
+      <a class="nav-item" href="/crop-doctor"><i data-lucide="stethoscope"></i>Crop Doctor</a>
+      <a class="nav-item" href="/mandi-map"><i data-lucide="map-pin"></i>Mandi Map</a>
+      <a class="nav-item" href="/weather"><i data-lucide="cloud-sun"></i>Weather</a>
+    `;
+  } else {
+    document.getElementById('brandSub').textContent = 'Customer Dashboard';
+    sidebarNav.innerHTML = `
+      <div class="nav-label">Customer Menu</div>
+      <a class="nav-item active" href="/dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a class="nav-item" href="/marketplace"><i data-lucide="shopping-basket"></i>Browse Marketplace</a>
+      <a class="nav-item" href="/cart"><i data-lucide="shopping-cart"></i>My Cart</a>
+      <a class="nav-item" href="/orders"><i data-lucide="package"></i>My Orders</a>
+      <a class="nav-item" href="/mandi-rates"><i data-lucide="trending-up"></i>Mandi Rates</a>
+      <a class="nav-item" href="/profile"><i data-lucide="user-check"></i>My Profile</a>
+
+      <div class="nav-label">Tools & Support</div>
+      <a class="nav-item" href="/weather"><i data-lucide="cloud-sun"></i>Weather</a>
+      <a class="nav-item" href="/crop-doctor"><i data-lucide="stethoscope"></i>Crop Care</a>
+    `;
+  }
+
+  if(user) {
+    const firstName = user.full_name ? user.full_name.split(' ')[0] : 'User';
+    document.getElementById('welcomeMsg').textContent = `Welcome back, ${firstName}!`;
+    document.getElementById('roleLine').textContent = `${isFarmer ? '🚜 Farmer Dashboard' : '🛒 Customer Dashboard'} · ${user.location_name || 'Location not set'}`;
+    document.getElementById('userName').textContent = user.full_name || 'User';
+    document.getElementById('userRole').textContent = `${isFarmer ? 'Farmer' : 'Customer'} · ${user.location_name || 'Vadodara'}`;
+    document.getElementById('userAvatar').textContent = firstName.charAt(0).toUpperCase();
+    document.getElementById('weatherLoc').textContent = user.location_name || 'Vadodara, Gujarat';
+  }
+
+  (async () => {
+    const userId = user ? user.id : 1;
+
+    // Fetch data in parallel
+    const [myListings, myFarmerOrders, myCustomerOrders, activeMarketplace, prices, notifs] = await Promise.all([
+      isFarmer ? DB.listings.getByFarmer(userId) : Promise.resolve([]),
+      isFarmer ? DB.orders.getForFarmer(userId) : Promise.resolve([]),
+      !isFarmer ? DB.orders.getByCustomer(userId) : Promise.resolve([]),
+      !isFarmer ? DB.listings.getActive() : Promise.resolve([]),
+      DB.prices.getRecent(300),
+      DB.notifications.getByUser(userId, 5),
+    ]);
+
+    const unread = notifs.filter(n => !n.is_read).length;
+
+    // Render Stats
+    if(isFarmer) {
+      const activeValue = myListings.reduce((s,l) => s + ((l.price_per_kg || 0) * (l.available_kg || 0)), 0);
+      document.getElementById('dashStats').innerHTML = `
+        ${statCard('sprout', 'My Produce Items', myListings.length, '#E8F5E9', '#2E7D32')}
+        ${statCard('indian-rupee', 'Inventory Value', formatPrice(activeValue), '#FEF3D9', '#8A5A0A')}
+        ${statCard('package', 'Orders Received', myFarmerOrders.length, '#DBEAFE', '#1E40AF')}
+        ${statCard('bell', 'Unread Alerts', unread, '#EDE9FE', '#5B21B6')}`;
+    } else {
+      const totalSpent = myCustomerOrders.reduce((s,o) => s + (o.total_amount || 0), 0);
+      const cartCount = Cart.count();
+      document.getElementById('dashStats').innerHTML = `
+        ${statCard('shopping-cart', 'Cart Items', `${cartCount} kg`, '#E8F5E9', '#2E7D32')}
+        ${statCard('package', 'Orders Placed', myCustomerOrders.length, '#DBEAFE', '#1E40AF')}
+        ${statCard('indian-rupee', 'Total Spent', formatPrice(totalSpent), '#FEF3D9', '#8A5A0A')}
+        ${statCard('bell', 'Unread Alerts', unread, '#EDE9FE', '#5B21B6')}`;
+    }
+
+    // Farmer-Specific UI
+    if(isFarmer) {
+      document.getElementById('farmerListingsCard').classList.remove('hidden');
+      document.getElementById('farmerOrdersCard').classList.remove('hidden');
+
+      // Farmer Listings
+      document.getElementById('myListings').innerHTML = myListings.length ? myListings.slice(0, 5).map(l => `
+        <div style="display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+          <img src="${l.photo_url || stockImageFor(l.crop_name)}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;">
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:14.5px;">${l.crop_name} ${l.is_organic?'<span class="badge badge-green">Organic</span>':''}</div>
+            <div class="text-muted" style="font-size:12.5px;">${l.location_name || ''} · ${l.available_kg}kg available</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:600; color:var(--primary);">${formatPrice(l.price_per_kg)}/kg</div>
+            <span class="badge badge-gray">${l.status}</span>
+          </div>
+        </div>`).join('') : `<div class="empty-state"><div class="ic"><i data-lucide="sprout" width="28" height="28"></i></div><p>No listings posted yet</p><a href="/sell-produce" class="btn-primary-sm"><i data-lucide="plus" width="16" height="16"></i> Add produce</a></div>`;
+
+      // Farmer Orders Received
+      document.getElementById('farmerOrdersList').innerHTML = myFarmerOrders.length ? myFarmerOrders.slice(0, 5).map(o => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600; font-size:14px;">Order #${String(o.id).slice(0,8)} from ${o.customer_name || 'Customer'}</div>
+            <div class="text-muted" style="font-size:12.5px;">Total: ₹${o.total_amount} · ${timeAgo(o.created_at)}</div>
+          </div>
+          <span class="badge badge-blue" style="text-transform:uppercase;">${o.status}</span>
+        </div>`).join('') : `<div class="empty-state"><div class="ic"><i data-lucide="package" width="28" height="28"></i></div><p>No customer orders received yet</p></div>`;
+
+    } else {
+      // Customer-Specific UI
+      document.getElementById('customerOrdersCard').classList.remove('hidden');
+      document.getElementById('customerShopCard').classList.remove('hidden');
+      document.getElementById('farmerListingsCard').classList.add('hidden');
+
+      // Customer Recent Orders
+      document.getElementById('recentOrders').innerHTML = myCustomerOrders.length ? myCustomerOrders.slice(0, 5).map(o => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600; font-size:14px;">Order #${String(o.id).slice(0,8)}</div>
+            <div class="text-muted" style="font-size:12.5px;">Total: ₹${o.total_amount} · ${timeAgo(o.created_at)}</div>
+          </div>
+          <span class="badge badge-green" style="text-transform:uppercase;">${o.status}</span>
+        </div>`).join('') : `<div class="empty-state"><div class="ic"><i data-lucide="package" width="28" height="28"></i></div><p>No orders placed yet</p><a href="/marketplace" class="btn-primary-sm" style="margin-top:8px;"><i data-lucide="shopping-basket" width="16" height="16"></i> Browse Marketplace</a></div>`;
+
+      // Fresh Produce Near You
+      document.getElementById('freshProduceList').innerHTML = activeMarketplace.length ? activeMarketplace.slice(0, 4).map(l => `
+        <div style="display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+          <img src="${l.photo_url || stockImageFor(l.crop_name)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;">
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:14px;">${l.crop_name} ${l.is_organic?'<span class="badge badge-green">Organic</span>':''}</div>
+            <div class="text-muted" style="font-size:12px;">${l.farmer_name || 'Farmer'} · ${l.location_name}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:var(--primary); font-size:14px;">₹${l.price_per_kg}/kg</div>
+            <a href="/marketplace" class="btn-link-action" style="font-size:12px;">Buy →</a>
+          </div>
+        </div>`).join('') : `<div class="empty-state"><p>No produce available currently</p></div>`;
+    }
+
+    // Today's Mandi Rates
+    const latestDate = prices.reduce((max,p) => p.price_date > max ? p.price_date : max, '');
+    const todays = prices.filter(p => p.price_date === latestDate);
+    const byCrop = {};
+    todays.forEach(p => { (byCrop[p.crop_name] = byCrop[p.crop_name] || []).push(p.modal_price); });
+    const cropNames = Object.keys(byCrop).slice(0, 6);
+    document.getElementById('mandiTiles').innerHTML = cropNames.map(c => {
+      const avg = Math.round(byCrop[c].reduce((a,b) => a + b, 0) / byCrop[c].length);
+      const up = Math.random() > 0.5;
+      return `<div class="price-tile"><span>${c}</span><span style="font-weight:600; color:${up?'#43A047':'#EF4444'}; display:flex; align-items:center; gap:4px;">${formatPrice(avg)}/qtl <i data-lucide="${up?'arrow-up':'arrow-down'}" width="14" height="14"></i></span></div>`;
+    }).join('');
+
+    // Trend Chart
+    const tomato = prices.filter(p => p.crop_name === 'Tomato');
+    const byDate = {};
+    tomato.forEach(p => { (byDate[p.price_date] = byDate[p.price_date] || []).push(p.modal_price); });
+    const dates = Object.keys(byDate).sort().slice(-7);
+    const avgs = dates.map(d => Math.round(byDate[d].reduce((a,b) => a + b, 0) / byDate[d].length));
+    new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: { labels: dates.map(d => d.slice(5)), datasets: [{ label: '₹/quintal', data: avgs, borderColor: '#2E7D32', backgroundColor: 'rgba(46,125,50,0.1)', fill: true, tension: 0.35 }] },
+      options: { plugins: { legend: { display: false } } }
+    });
+
+    // Alerts
+    document.getElementById('alertsList').innerHTML = notifs.length ? notifs.map(n => `
+      <div class="notif-row" style="${!n.is_read ? `border-left:3px solid var(--primary); padding-left:8px;` : ''}">
+        ${!n.is_read ? '<span class="dot-unread"></span>' : ''}
+        <div>
+          <div style="font-weight:600; font-size:13.5px;">${n.title}</div>
+          <div class="text-muted" style="font-size:12.5px;">${n.body}</div>
+        </div>
+      </div>`).join('') : `<div class="empty-state"><div class="ic"><i data-lucide="bell" width="28" height="28"></i></div><p>No alerts yet</p></div>`;
+
+    // Quick Actions
+    const qa = isFarmer ? [
+      {icon: 'plus-circle', label: 'Post New Listing', href: '/sell-produce'},
+      {icon: 'package', label: 'Received Orders', href: '/farmer/orders'},
+      {icon: 'user-check', label: 'My Profile', href: '/profile'},
+      {icon: 'trending-up', label: 'Mandi Rates', href: '/mandi-rates'},
+    ] : [
+      {icon: 'shopping-basket', label: 'Browse Marketplace', href: '/marketplace'},
+      {icon: 'shopping-cart', label: 'View Cart', href: '/cart'},
+      {icon: 'package', label: 'My Orders', href: '/orders'},
+      {icon: 'user-check', label: 'My Profile', href: '/profile'},
+    ];
+    document.getElementById('quickActions').innerHTML = qa.map(a => `<a href="${a.href}" class="qa-btn" style="display:flex; align-items:center; gap:8px;"><i data-lucide="${a.icon}" width="20" height="20"></i> ${a.label}</a>`).join('');
+
+    if(window.lucide) lucide.createIcons();
+  })();
+
+  function statCard(icon, label, value, bg, fg){
+    return `<div class="card dash-stat"><div class="ic" style="background:${bg}; color:${fg};"><i data-lucide="${icon}" width="20" height="20"></i></div><div><div class="num">${value}</div><div class="lbl">${label}</div></div></div>`;
+  }
+</script>
+{% endblock %}

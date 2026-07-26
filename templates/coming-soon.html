@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title or 'Coming Soon' }} — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="card text-center" style="max-width:640px; margin:48px auto; padding:36px;">
+    <div style="width:64px; height:64px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+      <i data-lucide="sparkles" width="32" height="32"></i>
+    </div>
+    <h1>{{ page_title or 'Coming Soon' }}</h1>
+    <p class="sub" style="font-size:16px; margin:16px 0 24px;">This feature is under active development. The AI model and analytics engine will be integrated later.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('home');
+  applyI18n();
+</script>
+{% endblock %}

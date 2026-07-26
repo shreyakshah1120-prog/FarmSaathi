@@ -1,0 +1,6 @@
+{
+  "name": "FarmSaathi",
+  "description": "Smart farming platform with live mandi rates, direct farmer marketplace, produce management, and ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

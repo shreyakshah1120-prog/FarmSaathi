@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Government Schemes — FarmSaathi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  .fs-in{ animation: fsFadeUp .5s ease both; }
+  .fs-in-1{ animation-delay:.08s; }
+  @keyframes fsFadeUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+  .feature-hero{ display:flex; align-items:center; gap:16px; padding: 20px 0 24px; }
+  .feature-hero h1{ font-size:26px; margin-bottom:4px; }
+  .feature-hero p{ color: var(--text-muted); margin:0; }
+  .ic-lg{
+    flex-shrink:0; width:52px; height:52px; border-radius:14px;
+    background: var(--primary-light); color: var(--primary);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; }
+
+  .scheme-card{
+    display:flex; flex-direction:column; justify-content:space-between;
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--r-card);
+    padding: 22px 20px; box-shadow: var(--shadow-sm);
+  }
+  .scheme-title{ font-family: var(--font-head); color: var(--text); }
+  .benefit-box{
+    background: var(--primary-light); border-radius:10px; padding: 10px 14px;
+  }
+  .benefit-box .detail-label{ color: var(--primary-dark); }
+  .benefit-box .highlight{ color: var(--primary-dark); font-weight:600; }
+  .apply-action-box{ margin-top:auto; }
+  .apply-btn{ display:flex; align-items:center; justify-content:center; gap:6px; }
+
+  @media (max-width: 900px){
+    .grid-3{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container" style="padding:24px 20px 60px;">
+  <div class="page-toolbar"><span id="backLink"></span></div>
+
+  <div class="feature-hero fs-in">
+    <div class="ic-lg"><i data-lucide="landmark" width="28" height="28"></i></div>
+    <div>
+      <h1>Government Schemes</h1>
+      <p>Central schemes that support farmers with income, credit, and insurance.</p>
+    </div>
+  </div>
+
+  <div id="schemesGrid" class="grid-3 fs-in fs-in-1">
+    <div class="text-center text-muted" style="grid-column:1/-1; padding:40px 0;">Loading schemes...</div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="bottom-nav"></div>
+
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+<script>
+  ensureLanguageSelected();
+  renderNav('schemes');
+  applyI18n();
+
+  const SCHEMES = [
+    {
+      title: 'PM-KISAN Samman Nidhi',
+      description: 'Direct income support paid straight to eligible farmer families in three equal instalments every year.',
+      eligibility: 'All landholding farmer families with cultivable land records.',
+      benefits: '₹6,000 per year, paid in 3 instalments of ₹2,000',
+      application_link: 'https://pmkisan.gov.in'
+    },
+    {
+      title: 'Pradhan Mantri Fasal Bima Yojana (PMFBY)',
+      description: 'Crop insurance scheme that protects farmers against yield loss from natural calamities, pests, and diseases.',
+      eligibility: 'Farmers growing notified crops in notified areas, including sharecroppers and tenant farmers.',
+      benefits: 'Low premium (2% Kharif / 1.5% Rabi) with full sum insured on crop loss',
+      application_link: 'https://pmfby.gov.in'
+    },
+    {
+      title: 'Kisan Credit Card (KCC)',
+      description: 'Gives farmers timely access to affordable short-term credit for crop production, post-harvest expenses, and farm maintenance.',
+      eligibility: 'All farmers, tenant farmers, oral lessees, and sharecroppers.',
+      benefits: 'Credit up to ₹3 lakh at 4% interest (with timely repayment)',
+      application_link: 'https://www.myscheme.gov.in/schemes/kcc'
+    },
+    {
+      title: 'Soil Health Card Scheme',
+      description: 'Provides farmers with soil nutrient status and tailored fertilizer recommendations to improve productivity.',
+      eligibility: 'All farmers with agricultural land holdings.',
+      benefits: 'Free soil testing every 2 years with a personalised nutrient report',
+      application_link: 'https://soilhealth.dac.gov.in'
+    },
+    {
+      title: 'Pradhan Mantri Kisan Maandhan Yojana (PM-KMY)',
+      description: 'A voluntary pension scheme offering social security to small and marginal farmers in their old age.',
+      eligibility: 'Small & marginal farmers aged 18–40 years with up to 2 hectares of land.',
+      benefits: '₹3,000/month pension after the age of 60',
+      application_link: 'https://maandhan.in'
+    }
+  ];
+
+  (async ()=>{
+    const schemes = SCHEMES;
+    const el = document.getElementById('schemesGrid');
+    if(!schemes.length){
+      el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No active schemes found.</div>`;
+      return;
+    }
+    el.innerHTML = schemes.map(s=>`
+      <div class="scheme-card card-hover">
+        <div>
+          <h3 class="scheme-title" style="font-size:18px; margin-bottom:8px;">${s.title}</h3>
+          <p class="text-muted" style="font-size:13.5px; margin-bottom:12px;">${s.description || ''}</p>
+          
+          <div style="font-size:13px; margin-bottom:10px; color: var(--text);">
+            <strong>Eligibility:</strong> ${s.eligibility || '—'}
+          </div>
+
+          <div class="benefit-box" style="margin-bottom:16px;">
+            <div class="detail-label" style="font-weight:700; font-size:13px; margin-bottom:2px;">Benefits</div>
+            <div class="highlight" style="font-size:13.5px;">${s.benefits || '—'}</div>
+          </div>
+        </div>
+
+        ${(s.application_link || s.apply_url) ? `
+          <div class="apply-action-box">
+            <a class="btn btn-primary btn-block apply-btn" target="_blank" rel="noopener" href="${s.application_link || s.apply_url}">
+              Apply Now <i data-lucide="external-link" width="16" height="16"></i>
+            </a>
+          </div>` : ''}
+      </div>`).join('');
+
+    if(window.lucide) lucide.createIcons();
+  })();
+</script>
+</body>
+</html>

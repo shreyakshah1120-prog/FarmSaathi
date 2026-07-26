@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="page-head">
+    <h1>Browse Fresh Produce</h1>
+    <p class="sub">Straight from local farms, at fair prices.</p>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <span class="icon"><i data-lucide="search" width="17" height="17"></i></span>
+      <input type="text" class="input" id="searchInput" placeholder="Search by crop or location...">
+    </div>
+    <button class="btn btn-outline" id="filterToggleBtn"><i data-lucide="filter" width="16" height="16"></i> Filter</button>
+  </div>
+  <div class="chip-row" id="chipRow"></div>
+
+  <div class="product-grid" id="productGrid"></div>
+  <div class="empty-state hidden" id="emptyState"><div class="ic"><i data-lucide="shopping-basket" width="32" height="32"></i></div><p>No produce matches your search yet.</p></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('marketplace');
+  applyI18n();
+
+  const CROPS = DB.prices.crops();
+  let activeChip = 'All';
+  let allListings = [];
+
+  document.getElementById('chipRow').innerHTML = ['All', ...CROPS].map(c=>
+    `<button class="chip ${c==='All'?'active':''}" data-chip="${c}">${c}</button>`).join('');
+
+  document.getElementById('chipRow').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.chip'); if(!btn) return;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    activeChip = btn.getAttribute('data-chip');
+    render();
+  });
+  document.getElementById('searchInput').addEventListener('input', render);
+
+  function render(){
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = allListings.filter(l=>{
+      const matchChip = activeChip==='All' || l.crop_name===activeChip;
+      const matchSearch = !search || l.crop_name.toLowerCase().includes(search) || (l.location_name||'').toLowerCase().includes(search);
+      return matchChip && matchSearch;
+    });
+    document.getElementById('emptyState').classList.toggle('hidden', filtered.length>0);
+    document.getElementById('productGrid').innerHTML = filtered.map(l=>`
+      <div class="card product-card" data-id="${l.id}">
+        <img src="${l.photo_url||stockImageFor(l.crop_name)}" alt="${l.crop_name}">
+        <div class="row1">
+          <div>
+            <h4>${l.crop_name}</h4>
+            <div class="loc"><i data-lucide="map-pin" width="12" height="12"></i>${l.location_name||'Location not set'}</div>
+          </div>
+          ${l.is_organic?'<span class="badge badge-green">Organic</span>':''}
+        </div>
+        <div class="price">${formatPrice(l.price_per_kg)}/kg</div>
+        <div class="text-muted" style="font-size:12.5px;">${l.available_kg} kg in stock</div>
+        <div class="qty-selector">
+          <button type="button" class="qty-minus">−</button>
+          <span class="qty-val">1</span>kg
+          <button type="button" class="qty-plus">+</button>
+        </div>
+        <button class="btn btn-primary btn-block add-to-cart-btn">Add to Cart</button>
+      </div>`).join('');
+    if(window.lucide) lucide.createIcons();
+
+    document.querySelectorAll('.product-card').forEach(card=>{
+      const id = card.getAttribute('data-id');
+      const listing = filtered.find(l=>String(l.id)===String(id));
+      let qty = 1;
+      const qtyVal = card.querySelector('.qty-val');
+      card.querySelector('.qty-minus').addEventListener('click', ()=>{ qty=Math.max(1,qty-1); qtyVal.textContent=qty; });
+      card.querySelector('.qty-plus').addEventListener('click', ()=>{ qty=Math.min(listing?listing.available_kg:1000,qty+1); qtyVal.textContent=qty; });
+      card.querySelector('.add-to-cart-btn').addEventListener('click', ()=>{
+        if (!listing) return;
+        Cart.add({
+          listing_id: listing.id, crop_name: listing.crop_name, price_per_kg: listing.price_per_kg,
+          quantity_kg: qty, farmer_id: listing.farmer_id, farmer_name: listing.farmer_name||'Local Farmer',
+          location_name: listing.location_name, photo_url: listing.photo_url||stockImageFor(listing.crop_name)
+        });
+        renderNav('marketplace');
+        const btn = card.querySelector('.add-to-cart-btn');
+        const orig = btn.textContent; btn.textContent = 'Added ✓';
+        setTimeout(()=> btn.textContent = orig, 1200);
+      });
+    });
+  }
+
+  (async ()=>{
+    allListings = await DB.listings.getActive();
+    render();
+  })();
+</script>
+{% endblock %}

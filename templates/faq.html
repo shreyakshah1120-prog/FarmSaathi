@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — FarmSaathi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  /* Base Animations */
+  .fs-in { animation: fsFadeUp .5s ease both; }
+  .fs-in-1 { animation-delay:.08s; }
+  .fs-in-2 { animation-delay:.16s; }
+  .fs-in-3 { animation-delay:.24s; }
+  @keyframes fsFadeUp { 
+    from { opacity:0; transform:translateY(14px); } 
+    to { opacity:1; transform:translateY(0); } 
+  }
+
+  /* --- Hero Header --- */
+  .feature-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0 10px;
+  }
+  .feature-hero h1 { font-size: 26px; margin-bottom: 4px; font-weight: 700; }
+  .feature-hero p { color: var(--text-muted); margin: 0; }
+  .ic-lg {
+    flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px;
+    background: var(--primary-light); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* --- Search Box --- */
+  .faq-search-box {
+    display: flex; align-items: center; gap: 10px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-btn); padding: 10px 16px;
+    margin: 14px 0 4px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .faq-search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+  }
+  .faq-search-box i { color: var(--text-muted); flex-shrink: 0; }
+  .faq-search-box input {
+    border: none; outline: none; background: transparent; width: 100%;
+    font-family: var(--font-body); font-size: 14px; color: var(--text);
+  }
+
+  /* --- Category Tabs --- */
+  .faq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .faq-tab {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 16px; border-radius: var(--r-pill); font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .faq-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .faq-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .faq-count { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+
+  /* =========================================================
+     CATEGORY-SPECIFIC PASTEL ACCORDION CARDS
+  ========================================================= */
+  .accordion-item {
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+  }
+
+  /* Selling Category (Mint Green) */
+  .accordion-item.cat-selling {
+    background: #f0fdf4;
+    border-color: #dcfce7;
+  }
+  .accordion-item.cat-selling .faq-cat-ic { background: #dcfce7; color: #15803d; }
+
+  /* Buying Category (Soft Blue) */
+  .accordion-item.cat-buying {
+    background: #f0f9ff;
+    border-color: #e0f2fe;
+  }
+  .accordion-item.cat-buying .faq-cat-ic { background: #e0f2fe; color: #0369a1; }
+
+  /* Pricing Category (Warm Amber/Yellow) */
+  .accordion-item.cat-pricing {
+    background: #fffbeeb0;
+    border-color: #fef3c7;
+  }
+  .accordion-item.cat-pricing .faq-cat-ic { background: #fef3c7; color: #b45309; }
+
+  /* Account Category (Soft Lavender) */
+  .accordion-item.cat-account {
+    background: #faf5ff;
+    border-color: #f3e8ff;
+  }
+  .accordion-item.cat-account .faq-cat-ic { background: #f3e8ff; color: #6b21a8; }
+
+  /* Hover Elevation Effect */
+  .accordion-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  }
+
+  /* --- Question Header --- */
+  .accordion-q {
+    display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+    cursor: pointer; font-weight: 600; font-size: 14.5px;
+  }
+  .accordion-q .q-text { flex: 1; color: var(--text); }
+  
+  .faq-cat-ic {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s ease;
+  }
+
+  .accordion-q i[data-lucide="chevron-down"] {
+    transition: transform 0.3s ease, color 0.3s ease;
+    color: var(--text-muted);
+  }
+
+  /* --- Hidden Answer Box (Reveals on Click) --- */
+  .accordion-a {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 18px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+    transition: max-height 0.35s cubic-bezier(0, 1, 0, 1), padding 0.3s ease, opacity 0.25s ease;
+    opacity: 0;
+  }
+
+  /* --- Active/Open State --- */
+  .accordion-item.open {
+    background: #ffffff !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 10px 25px -5px rgba(46, 125, 50, 0.15) !important;
+  }
+
+  .accordion-item.open .accordion-q i[data-lucide="chevron-down"] {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+
+  .accordion-item.open .faq-cat-ic {
+    transform: scale(1.08);
+  }
+
+  .accordion-item.open .accordion-a {
+    max-height: 300px; /* Expands height on click */
+    padding: 0 18px 18px 62px;
+    opacity: 1;
+  }
+
+  /* Empty State */
+  .faq-empty { text-align: center; padding: 50px 0; color: var(--text-muted); }
+
+  /* CTA Box */
+  .faq-cta {
+    text-align: left; background: var(--primary-light); border-radius: var(--r-card);
+    padding: 24px 26px; margin-top: 20px;
+  }
+  .faq-cta h3 { margin-bottom: 6px; }
+  .faq-cta p { color: var(--text-muted); margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container" style="padding:24px 20px 60px; max-width:760px;">
+  <div class="page-toolbar"><span id="backLink"></span></div>
+
+  <div class="feature-hero fs-in">
+    <div class="ic-lg"><i data-lucide="help-circle" width="28" height="28"></i></div>
+    <div>
+      <h1>Frequently Asked Questions</h1>
+      <p>Everything you need to know about buying, selling, and using FarmSaathi.</p>
+    </div>
+  </div>
+<hr>
+
+  <div class="faq-search-box fs-in fs-in-1">
+    <i data-lucide="search" width="18" height="18"></i>
+    <input type="text" id="faqSearch" placeholder="Search questions...">
+  </div>
+
+  <div class="faq-tabs fs-in fs-in-1" id="faqTabs"></div>
+  <div class="faq-count" id="faqCount"></div>
+
+  <div id="faqList" class="fs-in fs-in-2"></div>
+<br>
+  <div class="faq-cta fs-in fs-in-3">
+    <h3>Still have questions?</h3>
+  
+    <p>Ask the farmer community, or reach out to us directly.</p>
+    <div style="display:flex; gap:20px; justify-content:left; flex-wrap:wrap;">
+      <a href="/community" class="btn btn-primary btn-sm">Ask the Community</a>
+      <a href="mailto:support@farmsaathi.app" class="btn btn-primary btn-sm">Email Support</a>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="bottom-nav"></div>
+
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+<script>
+  ensureLanguageSelected();
+  renderNav('faq');
+  applyI18n();
+
+  const CATEGORIES = {
+    selling:  {label:'Selling',  icon:'tractor'},
+    buying:   {label:'Buying',   icon:'shopping-cart'},
+    pricing:  {label:'Pricing & Delivery', icon:'truck'},
+    account:  {label:'Account',  icon:'user'},
+  };
+
+  const FAQS = [
+    {cat:'selling', q:'How do I sell my produce on FarmSaathi?', a:'Sign up as a Farmer, then go to Sell Produce to list your crop with quantity, price, and photos. Customers can find and order it directly from the Marketplace.'},
+    {cat:'selling', q:'Is there a fee for farmers to list produce?', a:'No — listing your produce on FarmSaathi is completely free.'},
+    {cat:'buying',  q:'How do I place an order?', a:'Browse the Marketplace, add items to your cart, and check out with your delivery address — you\'ll see the total and delivery fee before confirming.'},
+    {cat:'buying',  q:'How do I track my order?', a:'Go to Orders from your account menu to see the live status of every order you have placed.'},
+    {cat:'pricing', q:'How are mandi prices calculated?', a:'We pull daily modal, minimum, and maximum prices per crop from tracked APMC markets, updated regularly.'},
+    {cat:'pricing', q:'How does delivery pricing work?', a:'Delivery fees are calculated based on the distance between the farmer and the delivery address, shown at checkout before you confirm.'},
+    {cat:'account', q:'Can I use FarmSaathi in my local language?', a:'Yes — use the language switcher (globe icon) in the top navigation to switch between English, Hindi, Gujarati, and Telugu.'},
+    {cat:'account', q:'Can I switch between being a farmer and a customer?', a:'Your role is set at signup. To use both, you can create a second account with a different email.'},
+  ];
+
+  let activeCat = 'all';
+  let searchTerm = '';
+
+  const tabsEl = document.getElementById('faqTabs');
+  tabsEl.innerHTML = ['<button class="faq-tab active" data-cat="all">All</button>']
+    .concat(Object.entries(CATEGORIES).map(([key,c])=>`<button class="faq-tab" data-cat="${key}">${c.label}</button>`))
+    .join('');
+  tabsEl.querySelectorAll('.faq-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabsEl.querySelectorAll('.faq-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.getAttribute('data-cat');
+      render();
+    });
+  });
+
+  document.getElementById('faqSearch').addEventListener('input', (e)=>{
+    searchTerm = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  function render(){
+    const filtered = FAQS.filter(f=>{
+      const matchesCat = activeCat === 'all' || f.cat === activeCat;
+      const matchesSearch = !searchTerm || f.q.toLowerCase().includes(searchTerm) || f.a.toLowerCase().includes(searchTerm);
+      return matchesCat && matchesSearch;
+    });
+
+    document.getElementById('faqCount').textContent = `${filtered.length} question${filtered.length===1?'':'s'}`;
+
+    const el = document.getElementById('faqList');
+    if(!filtered.length){
+      el.innerHTML = `<div class="faq-empty"><i data-lucide="search-x" width="32" height="32" style="margin-bottom:10px;"></i><div>No questions match "${searchTerm}".</div></div>`;
+      if(window.lucide) lucide.createIcons();
+      return;
+    }
+
+    el.innerHTML = filtered.map((f,i)=>`
+      <div class="accordion-item cat-${f.cat}" id="acc${i}">
+        <div class="accordion-q" onclick="toggleAcc(${i})">
+          <span class="faq-cat-ic"><i data-lucide="${CATEGORIES[f.cat].icon}" width="16" height="16"></i></span>
+          <span class="q-text">${f.q}</span>
+          <i data-lucide="chevron-down" width="18" height="18"></i>
+        </div>
+        <div class="accordion-a">${f.a}</div>
+      </div>`).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+
+  render();
+  function toggleAcc(i){
+    document.getElementById('acc'+i).classList.toggle('open');
+  }
+</script>
+</body>
+</html>

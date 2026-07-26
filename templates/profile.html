@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="page-head">
+    <h1>My Profile</h1>
+    <p class="sub">Manage your account information and preferences.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
+    <!-- Left Column: User Summary Card -->
+    <div class="card" style="text-align: center; padding: 28px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #2e7d32); color: #fff; display: grid; place-items: center; font-size: 32px; font-weight: 800; margin: 0 auto 16px;" id="profileAvatar">
+        U
+      </div>
+      <h3 id="profileNameDisplay" style="margin: 0 0 4px; font-size: 20px;">User Name</h3>
+      <div class="badge badge-green" id="profileRoleBadge" style="display: inline-block; margin-bottom: 16px;">Farmer</div>
+      <div class="text-muted" style="font-size: 13.5px;" id="profileEmailDisplay">user@example.com</div>
+      <div class="text-muted" style="font-size: 13.5px; margin-top: 4px;" id="profileLocationDisplay">Vadodara, Gujarat</div>
+    </div>
+
+    <!-- Right Column: Edit Profile Form -->
+    <div class="card">
+      <h3>Edit Profile Information</h3>
+      <div class="success-box" id="profileSuccessBox">Profile updated successfully!</div>
+      <div class="error-box" id="profileErrorBox"></div>
+
+      <form id="profileForm" style="margin-top: 16px;">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-wrap">
+            <span class="icon"><i data-lucide="user" width="17" height="17"></i></span>
+            <input type="text" class="input" id="profileFullName" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="input-wrap">
+            <span class="icon"><i data-lucide="phone" width="17" height="17"></i></span>
+            <input type="tel" class="input" id="profilePhone" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Location / Village / City</label>
+          <div class="input-wrap">
+            <span class="icon"><i data-lucide="map-pin" width="17" height="17"></i></span>
+            <input type="text" class="input" id="profileLocation" required placeholder="Village, District, State">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">New Password (leave blank to keep current)</label>
+          <div class="input-wrap">
+            <span class="icon"><i data-lucide="lock" width="17" height="17"></i></span>
+            <input type="password" class="input" id="profilePassword" placeholder="New Password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Save Profile Changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  if (!Auth.requireLogin()) {}
+  renderNav('profile');
+  applyI18n();
+
+  async function loadProfile() {
+    const user = Auth.currentUser();
+    const res = await DB.user.getProfile();
+    const u = res.user || user;
+
+    if (u) {
+      document.getElementById('profileAvatar').textContent = (u.full_name || 'U').charAt(0).toUpperCase();
+      document.getElementById('profileNameDisplay').textContent = u.full_name || 'User';
+      document.getElementById('profileRoleBadge').textContent = u.role === 'farmer' ? '🚜 Farmer' : '🛒 Customer';
+      document.getElementById('profileEmailDisplay').textContent = u.email || '';
+      document.getElementById('profileLocationDisplay').textContent = u.location_name || 'Vadodara, Gujarat';
+
+      document.getElementById('profileFullName').value = u.full_name || '';
+      document.getElementById('profilePhone').value = u.phone || '';
+      document.getElementById('profileLocation').value = u.location_name || '';
+    }
+  }
+
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('profileErrorBox');
+    const succBox = document.getElementById('profileSuccessBox');
+    errBox.classList.remove('show');
+    succBox.classList.remove('show');
+
+    const fullName = document.getElementById('profileFullName').value.trim();
+    const phone = document.getElementById('profilePhone').value.trim();
+    const locationName = document.getElementById('profileLocation').value.trim();
+    const password = document.getElementById('profilePassword').value.trim();
+
+    const res = await DB.user.updateProfile({
+      full_name: fullName,
+      phone: phone,
+      location_name: locationName,
+      password: password || undefined
+    });
+
+    if (res.success && res.user) {
+      // Update local storage user details
+      const curr = Auth.currentUser();
+      if (curr) {
+        curr.full_name = res.user.full_name;
+        curr.phone = res.user.phone;
+        curr.location_name = res.user.location_name;
+        localStorage.setItem(Auth.KEY, JSON.stringify(curr));
+      }
+      succBox.classList.add('show');
+      loadProfile();
+      renderNav('profile');
+      setTimeout(() => succBox.classList.remove('show'), 3000);
+    } else {
+      errBox.textContent = res.error || 'Failed to update profile.';
+      errBox.classList.add('show');
+    }
+  });
+
+  loadProfile();
+</script>
+{% endblock %}

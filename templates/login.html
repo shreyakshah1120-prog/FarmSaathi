@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Login — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="logo"><span class="logo-icon"><i data-lucide="leaf" width="20" height="20"></i></span> FarmSaathi</div>
+    <h2>Login to your account</h2>
+    <p class="sub">Welcome back — pick up right where you left off.</p>
+
+    {% if error %}
+    <div class="error-box show">{{ error }}</div>
+    {% else %}
+    <div class="error-box" id="errorBox"></div>
+    {% endif %}
+
+    <form id="loginForm" method="POST" action="{{ url_for('login_page') }}">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-wrap">
+          <span class="icon"><i data-lucide="mail" width="17" height="17"></i></span>
+          <input type="email" class="input" id="email" name="email" required placeholder="you@example.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <span class="icon"><i data-lucide="lock" width="17" height="17"></i></span>
+          <input type="password" class="input" id="password" name="password" required placeholder="••••••••">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+    <p class="text-center" style="margin-top:16px; font-size:14px;">Don't have an account? <a href="{{ url_for('signup_page') }}">Sign Up</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('login');
+  applyI18n();
+
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    // Allow JS handling or standard form submit
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errBox = document.getElementById('errorBox');
+    if(errBox) errBox.classList.remove('show');
+
+    const {user, error} = await Auth.login({email, password});
+    if(error){
+      if(errBox) { errBox.textContent = error; errBox.classList.add('show'); }
+      return;
+    }
+    window.location.href = '/dashboard';
+  });
+</script>
+{% endblock %}

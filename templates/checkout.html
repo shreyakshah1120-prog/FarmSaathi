@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section" id="checkoutRoot">
+  <div class="page-head"><h1>Checkout</h1></div>
+
+  <div class="grid" style="grid-template-columns:1.4fr 1fr; align-items:start;">
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Delivery Options</h3>
+        <div class="delivery-option" id="optDelivery" data-type="delivery">
+          <div class="flex" style="gap:12px; align-items:flex-start;">
+            <i data-lucide="truck" width="22" height="22" color="#2E7D32"></i>
+            <div><strong>Delivery</strong><div class="text-muted" style="font-size:13px;">Get it delivered to your home</div></div>
+          </div>
+        </div>
+        <div class="delivery-option" id="optPickup" data-type="pickup">
+          <div class="flex" style="gap:12px; align-items:flex-start;">
+            <i data-lucide="package" width="22" height="22" color="#2E7D32"></i>
+            <div><strong>Pickup</strong><div class="text-muted" style="font-size:13px;">Pay upfront & pick up from farm. OTP verification.</div></div>
+          </div>
+        </div>
+
+        <div id="deliveryFields" class="hidden" style="margin-top:16px;">
+          <div class="form-group">
+            <label class="form-label">Delivery Address</label>
+            <div class="input-wrap"><span class="icon"><i data-lucide="map-pin" width="16" height="16"></i></span>
+              <textarea class="input" id="address" placeholder="House no, street, village/city, pin code"></textarea></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Distance from farm: <span id="distanceLabel">5</span> km</label>
+            <input type="range" min="1" max="20" value="5" id="distanceSlider" style="width:100%;">
+          </div>
+          <div class="card" style="background:var(--bg);"><div class="flex-between"><span>Delivery Fee</span><strong id="deliveryFeeDisplay">₹60</strong></div></div>
+        </div>
+
+        <div id="pickupFields" class="hidden" style="margin-top:16px;">
+          <div class="info-box-amber">
+            <strong>Pay 100% Upfront</strong> — Full payment is required to confirm pickup. The farmer will be notified to prepare your order, and a 6-digit OTP will be generated for verification at pickup.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card summary-card">
+      <h3>Order Summary</h3>
+      <div id="summaryItems"></div>
+      <div class="summary-row"><span>Items Subtotal</span><span id="subtotalDisplay">₹0</span></div>
+      <div class="summary-row"><span>Delivery Fee</span><span id="feeDisplay">—</span></div>
+      <div class="summary-row total"><span>Total</span><span id="totalDisplay">₹0</span></div>
+      <button class="btn btn-primary btn-block" id="placeOrderBtn" style="margin-top:14px;" disabled>Select a delivery option</button>
+    </div>
+  </div>
+</div>
+
+<div id="successOverlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:1000;">
+  <div class="card" style="max-width:380px; text-align:center; padding:32px;">
+    <div style="width:64px; height:64px; border-radius:50%; background:var(--primary-light); display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+      <i data-lucide="check-circle" width="34" height="34" color="#2E7D32"></i>
+    </div>
+    <h3>Order Confirmed!</h3>
+    <p id="otpDisplay" class="hidden" style="font-size:18px; font-weight:700; color:var(--primary);"></p>
+    <p class="text-muted">Redirecting to your orders...</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  if(!Auth.requireLogin()) {}
+  renderNav('marketplace');
+  applyI18n();
+
+  const items = Cart.get();
+  if(items.length===0){ window.location.href = '/marketplace'; }
+
+  let deliveryConfig = [];
+  let deliveryType = null;
+
+  document.getElementById('summaryItems').innerHTML = items.map(i=>`
+    <div class="summary-row"><span>${i.crop_name} × ${i.quantity_kg}kg</span><span>${formatPrice(i.price_per_kg*i.quantity_kg)}</span></div>`).join('');
+  document.getElementById('subtotalDisplay').textContent = formatPrice(Cart.subtotal());
+  document.getElementById('totalDisplay').textContent = formatPrice(Cart.subtotal());
+
+  function selectType(type){
+    deliveryType = type;
+    document.getElementById('optDelivery').classList.toggle('selected', type==='delivery');
+    document.getElementById('optPickup').classList.toggle('selected', type==='pickup');
+    document.getElementById('deliveryFields').classList.toggle('hidden', type!=='delivery');
+    document.getElementById('pickupFields').classList.toggle('hidden', type!=='pickup');
+    document.getElementById('placeOrderBtn').disabled = false;
+    updateTotals();
+  }
+  document.getElementById('optDelivery').addEventListener('click', ()=>selectType('delivery'));
+  document.getElementById('optPickup').addEventListener('click', ()=>selectType('pickup'));
+
+  document.getElementById('distanceSlider').addEventListener('input', (e)=>{
+    document.getElementById('distanceLabel').textContent = e.target.value;
+    updateTotals();
+  });
+
+  function currentFee(){
+    if(deliveryType==='pickup') return 0;
+    if(deliveryType==='delivery'){
+      const dist = Number(document.getElementById('distanceSlider').value);
+      return calculateDeliveryFee(dist, deliveryConfig);
+    }
+    return 0;
+  }
+
+  function updateTotals(){
+    const fee = currentFee();
+    const subtotal = Cart.subtotal();
+    document.getElementById('deliveryFeeDisplay').textContent = formatPrice(fee);
+    document.getElementById('feeDisplay').textContent = deliveryType==='pickup' ? '—' : formatPrice(fee);
+    document.getElementById('totalDisplay').textContent = formatPrice(subtotal+fee);
+    document.getElementById('placeOrderBtn').textContent = `Place Order · ${formatPrice(subtotal+fee)}`;
+  }
+
+  document.getElementById('placeOrderBtn').addEventListener('click', async ()=>{
+    const user = Auth.currentUser();
+    const fee = currentFee();
+    const subtotal = Cart.subtotal();
+    const otp = deliveryType==='pickup' ? generateOTP() : null;
+
+    const order = await DB.orders.create({
+      customer_id: user ? user.id : 1,
+      total_amount: subtotal+fee,
+      delivery_fee: fee,
+      delivery_type: deliveryType,
+      delivery_address: deliveryType==='delivery' ? document.getElementById('address').value : null,
+      status: deliveryType==='pickup' ? 'paid' : 'pending',
+      pickup_otp: otp,
+      payment_method: 'upi',
+    }, items.map(i=>({
+      listing_id: i.listing_id, crop_name: i.crop_name, quantity_kg: i.quantity_kg,
+      price_per_kg: i.price_per_kg, subtotal: i.price_per_kg*i.quantity_kg, farmer_id: i.farmer_id
+    })));
+
+    if(user){
+      await DB.notifications.create({
+        user_id: user.id, type:'order_update', title:'Order Placed Successfully!',
+        body:`Your order of ${items.length} item(s) totaling ${formatPrice(subtotal+fee)} has been placed.`
+      });
+    }
+
+    Cart.clear();
+    document.getElementById('successOverlay').classList.remove('hidden');
+    if(otp){
+      document.getElementById('otpDisplay').textContent = 'Pickup OTP: ' + otp;
+      document.getElementById('otpDisplay').classList.remove('hidden');
+    }
+    if(window.lucide) lucide.createIcons();
+    setTimeout(()=>{ window.location.href = '/orders'; }, 2200);
+  });
+
+  (async ()=>{
+    deliveryConfig = await DB.deliveryConfig.get();
+    updateTotals();
+  })();
+</script>
+{% endblock %}

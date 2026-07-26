@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Received Orders — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="page-head">
+    <h1>Received Customer Orders</h1>
+    <p class="sub">Manage and fulfill orders placed for your farm produce.</p>
+  </div>
+
+  <div class="chip-row" id="orderStatusChips" style="margin-bottom: 20px;">
+    <button class="chip active" data-status="all">All Orders</button>
+    <button class="chip" data-status="pending">Pending</button>
+    <button class="chip" data-status="packed">Packed</button>
+    <button class="chip" data-status="dispatched">Dispatched</button>
+    <button class="chip" data-status="delivered">Delivered</button>
+  </div>
+
+  <div id="farmerOrdersList"></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  if (!Auth.requireRole('farmer')) {}
+  renderNav('farmer-orders');
+  applyI18n();
+
+  let activeFilter = 'all';
+  let allOrders = [];
+
+  const STATUS_CLASSES = {
+    pending: 'badge-amber',
+    paid: 'badge-blue',
+    packed: 'badge-blue',
+    dispatched: 'badge-purple',
+    delivered: 'badge-green',
+    cancelled: 'badge-red'
+  };
+
+  document.getElementById('orderStatusChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#orderStatusChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.getAttribute('data-status');
+    renderOrders();
+  });
+
+  async function updateStatus(orderId, newStatus) {
+    await DB.orders.updateStatus(orderId, newStatus);
+    loadFarmerOrders();
+  }
+
+  function renderOrders() {
+    let filtered = allOrders;
+    if (activeFilter !== 'all') {
+      filtered = allOrders.filter(o => o.status === activeFilter);
+    }
+
+    if (filtered.length === 0) {
+      document.getElementById('farmerOrdersList').innerHTML = `
+        <div class="empty-state">
+          <div class="ic"><i data-lucide="package" width="36" height="36"></i></div>
+          <p>No orders found matching this status.</p>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    document.getElementById('farmerOrdersList').innerHTML = filtered.map(o => {
+      const itemsHtml = (o.order_items || []).map(i =>
+        `<div style="font-size:13.5px; font-weight:600;">${i.crop_name} × ${i.quantity_kg}kg @ ₹${i.price_per_kg}/kg = <span style="color:var(--primary);">₹${i.subtotal}</span></div>`
+      ).join('');
+
+      const badgeClass = STATUS_CLASSES[o.status] || 'badge-gray';
+
+      return `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flex-between" style="flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+            <div>
+              <div style="font-weight:700; font-size:16px;">Order #${String(o.id).slice(0,8)}</div>
+              <div class="text-muted" style="font-size:12.5px;">Customer: ${o.customer_name || 'Customer'} (${o.customer_phone || 'N/A'})</div>
+              <div class="text-muted" style="font-size:12px;">Placed on: ${new Date(o.created_at || Date.now()).toLocaleString()}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge ${badgeClass}" style="text-transform:uppercase; font-weight:700;">${o.status}</span>
+              <div style="font-size:16px; font-weight:700; color:var(--primary); margin-top:4px;">Total: ₹${o.total_amount}</div>
+            </div>
+          </div>
+
+          <div style="margin:14px 0;">
+            <div style="font-size:12px; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:6px;">Items Ordered</div>
+            ${itemsHtml}
+          </div>
+
+          <div class="flex-between" style="flex-wrap:wrap; gap:12px; background:var(--bg); padding:12px; border-radius:8px;">
+            <div style="font-size:13px;">
+              <strong>Delivery Type:</strong> ${o.delivery_type === 'pickup' ? 'Farm Pickup' : 'Home Delivery'}<br>
+              ${o.delivery_address ? `<strong>Address:</strong> ${o.delivery_address}` : ''}
+              ${o.pickup_otp ? `<div style="color:#8A5A0A; font-weight:700; margin-top:4px;">Pickup OTP: ${o.pickup_otp}</div>` : ''}
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:12.5px; font-weight:600;">Update Status:</span>
+              <select class="input" style="padding:4px 8px; font-size:13px; width:auto;" onchange="updateStatus(${o.id}, this.value)">
+                <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
+                <option value="packed" ${o.status==='packed'?'selected':''}>Packed</option>
+                <option value="dispatched" ${o.status==='dispatched'?'selected':''}>Dispatched</option>
+                <option value="delivered" ${o.status==='delivered'?'selected':''}>Delivered</option>
+                <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  async function loadFarmerOrders() {
+    const user = Auth.currentUser();
+    const farmerId = user ? user.id : 1;
+    allOrders = await DB.orders.getForFarmer(farmerId);
+    renderOrders();
+  }
+
+  loadFarmerOrders();
+</script>
+{% endblock %}

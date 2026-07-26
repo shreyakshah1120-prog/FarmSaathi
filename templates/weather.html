@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f5f5f5;
+        }
+
+        .container{
+            width:420px;
+            margin:60px auto;
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+            text-align:center;
+        }
+
+        input{
+            width:90%;
+            padding:10px;
+            margin:15px 0;
+        }
+
+        button{
+            padding:10px 20px;
+            background:green;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        .result{
+            margin-top:20px;
+            text-align:left;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌦 Weather Search</h1>
+
+
+<form method="POST" action="/weather">
+
+    <input 
+    type="text" 
+    name="city" 
+    placeholder="Enter City Name"
+    required>
+
+
+    <button type="submit">
+        Get Weather
+    </button>
+
+</form>
+
+
+{% if weather %}
+
+<div class="result">
+
+<h2>
+{{weather.location.name}},
+{{weather.location.country}}
+</h2>
+
+
+<img src="https:{{weather.current.condition.icon}}">
+
+
+<p>
+<b>Temperature:</b>
+{{weather.current.temp_c}} °C
+</p>
+
+
+<p>
+<b>Condition:</b>
+{{weather.current.condition.text}}
+</p>
+
+
+<p>
+<b>Humidity:</b>
+{{weather.current.humidity}} %
+</p>
+
+
+<p>
+<b>Wind:</b>
+{{weather.current.wind_kph}} km/h
+</p>
+
+
+<p>
+🌧 <b>Rain Chance:</b>
+{{weather.forecast.forecastday[0].day.daily_chance_of_rain}} %
+</p>
+
+
+</div>
+
+{% endif %}
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up — FarmSaathi{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="max-width:460px;">
+    <div class="logo"><span class="logo-icon"><i data-lucide="leaf" width="20" height="20"></i></span> FarmSaathi</div>
+    <h2>Create your account</h2>
+    <p class="sub">Tell us who you are and let's get you set up.</p>
+
+    {% if error %}
+    <div class="error-box show">{{ error }}</div>
+    {% else %}
+    <div class="error-box" id="errorBox"></div>
+    {% endif %}
+
+    <form id="signupForm" method="POST" action="{{ url_for('signup_page') }}">
+      <input type="hidden" id="roleInput" name="role" value="">
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <div class="role-select" id="roleSelect">
+          <button type="button" class="role-btn" data-role="farmer"><span class="emoji">🚜</span>Farmer</button>
+          <button type="button" class="role-btn" data-role="customer"><span class="emoji">🛒</span>Customer</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <div class="input-wrap"><span class="icon"><i data-lucide="user" width="17" height="17"></i></span>
+          <input type="text" class="input" id="fullName" name="fullName" required placeholder="Your full name"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <div class="input-wrap"><span class="icon"><i data-lucide="phone" width="17" height="17"></i></span>
+          <input type="tel" class="input" id="phone" name="phone" required placeholder="10-digit mobile number"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-wrap"><span class="icon"><i data-lucide="mail" width="17" height="17"></i></span>
+          <input type="email" class="input" id="email" name="email" required placeholder="you@example.com"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap"><span class="icon"><i data-lucide="lock" width="17" height="17"></i></span>
+          <input type="password" class="input" id="password" name="password" required minlength="6" placeholder="At least 6 characters"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+    </form>
+    <p class="text-center" style="margin-top:16px; font-size:14px;">Already have an account? <a href="{{ url_for('login_page') }}">Login</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  ensureLanguageSelected();
+  renderNav('signup');
+  applyI18n();
+
+  let selectedRole = null;
+  document.querySelectorAll('.role-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedRole = btn.getAttribute('data-role');
+      document.getElementById('roleInput').value = selectedRole;
+    });
+  });
+
+  document.getElementById('signupForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const errBox = document.getElementById('errorBox');
+    if(errBox) errBox.classList.remove('show');
+    if(!selectedRole){
+      if(errBox){ errBox.textContent = 'Please select whether you are a farmer or a customer.'; errBox.classList.add('show'); }
+      return;
+    }
+    const fullName = document.getElementById('fullName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const {user, error} = await Auth.signup({fullName, phone, email, password, role:selectedRole});
+    if(error){
+      if(errBox){ errBox.textContent = error; errBox.classList.add('show'); }
+      return;
+    }
+    window.location.href = '/dashboard';
+  });
+</script>
+{% endblock %}

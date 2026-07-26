@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}AI Kisaan Saathi - FarmSaathi{% endblock %}
+
+{% block content %}
+<style>
+/* =========================
+   RESET
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================
+   BODY
+========================= */
+body {
+    background: #f4f7f3;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* =========================
+   MAIN CHAT CONTAINER
+========================= */
+.chat-container {
+    width: 100%;
+    max-width: 700px;
+    height: 85vh;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* =========================
+   HEADER & BACK BUTTON
+========================= */
+.chat-header {
+    background: #2e7d32;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.back-home-btn {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.back-home-btn:hover {
+    background: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    transform: translateY(-50%) translateX(-2px);
+}
+
+.chat-header h1 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.chat-header p {
+    font-size: 14px;
+}
+
+/* =========================
+   LANGUAGE SELECTOR
+========================= */
+.language-box {
+    padding: 15px 20px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.language-box label {
+    font-weight: bold;
+    color: #333;
+}
+
+.language-box select {
+    padding: 8px 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    outline: none;
+}
+
+.language-box select:focus {
+    border-color: #2e7d32;
+}
+
+/* =========================
+   CHAT BOX
+========================= */
+.chat-box {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+/* =========================
+   MESSAGE
+========================= */
+.message {
+    max-width: 80%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* =========================
+   BOT MESSAGE
+========================= */
+.bot-message {
+    background: #e8f5e9;
+    color: #1b5e20;
+    margin-right: auto;
+    border-bottom-left-radius: 3px;
+}
+
+/* =========================
+   USER MESSAGE
+========================= */
+.user-message {
+    background: #2e7d32;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 3px;
+}
+
+/* =========================
+   INPUT AREA
+========================= */
+.input-area {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-top: 1px solid #ddd;
+    background: white;
+}
+
+/* =========================
+   TEXT INPUT
+========================= */
+#message-input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+}
+
+#message-input:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.1);
+}
+
+/* =========================
+   SEND BUTTON
+========================= */
+#send-button {
+    padding: 12px 20px;
+    background: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+#send-button:hover {
+    background: #1b5e20;
+}
+
+#send-button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+/* =========================
+   VOICE BUTTON
+========================= */
+#voice-button {
+    width: 45px;
+    padding: 10px;
+    background: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+}
+body {
+    background-color: #f0f4f1;
+    background-image: radial-gradient(#2e7d32 0.35px, transparent 0.25px), radial-gradient(#2e7d32 0.05px, #e6fcec 0.95px);
+    background-size: 30px 30px;
+    background-position: 0 0, 15px 15px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+#voice-button:hover {
+    background: #1b5e20;
+}
+
+/* When microphone is active */
+#voice-button.listening {
+    background: #d32f2f;
+    animation: pulse 1s infinite;
+}
+
+/* =========================
+   MICROPHONE ANIMATION
+========================= */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+.chat-box::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-box::-webkit-scrollbar-thumb {
+    background: #bdbdbd;
+    border-radius: 10px;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    .chat-container {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .chat-header {
+        padding: 15px 10px 15px 50px;
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .back-home-btn {
+        left: 10px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .chat-header h1 {
+        font-size: 18px;
+    }
+
+    .chat-header p {
+        font-size: 12px;
+    }
+
+    .language-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .language-box select {
+        width: 100%;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .input-area {
+        padding: 10px;
+    }
+
+    #send-button {
+        padding: 10px 15px;
+    }
+}
+</style>
+
+<div class="chat-container">
+
+    <!-- Header with Back Button (Updated url_for endpoint) -->
+    <div class="chat-header">
+        <a href="{{ url_for('home') }}" class="back-home-btn" title="Back to Home">
+            ← Home
+        </a>
+        <h1>🌾 Farmer AI Assistant</h1>
+        <p>Ask anything about farming and agriculture</p>
+    </div>
+
+    <!-- Language Selection -->
+    <div class="language-box">
+        <label for="language">Select Language:</label>
+        <select id="language">
+            <option value="English">English</option>
+            <option value="Gujarati">ગુજરાતી</option>
+            <option value="Hindi">हिन्दी</option>
+            <option value="Marathi">मराठी</option>
+            <option value="Punjabi">ਪੰਜਾਬੀ</option>
+        </select>
+    </div>
+
+    <!-- Chat Messages -->
+    <div class="chat-box" id="chat-box">
+        <!-- Welcome Message -->
+        <div class="message bot-message">
+            Hello! 👋
+            I am your Farmer AI Assistant.
+
+            You can ask me about:
+            🌱 Crops
+            🐛 Pests and diseases
+            💧 Irrigation
+            🌾 Fertilizers
+            🏛️ Government schemes
+            💰 Mandi information
+
+            Select your language and ask your question!
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+        <!-- Voice Button -->
+        <button id="voice-button" title="Speak your question">
+            🎤
+        </button>
+
+        <!-- Text Input -->
+        <input
+            type="text"
+            id="message-input"
+            placeholder="Ask your farming question..."
+            autocomplete="off"
+        >
+
+        <!-- Send Button -->
+        <button id="send-button">
+            Send
+        </button>
+    </div>
+
+</div>
+
+<!-- JavaScript File -->
+<script>
+const input = document.getElementById("message-input");
+const sendButton = document.getElementById("send-button");
+const voiceButton = document.getElementById("voice-button");
+const chatBox = document.getElementById("chat-box");
+const language = document.getElementById("language");
+
+// ==========================
+// ADD MESSAGE TO CHAT
+// ==========================
+function addMessage(message, type) {
+    const messageDiv = document.createElement("div");
+    messageDiv.classList.add("message");
+
+    if (type === "user") {
+        messageDiv.classList.add("user-message");
+    } else {
+        messageDiv.classList.add("bot-message");
+    }
+
+    messageDiv.textContent = message;
+    chatBox.appendChild(messageDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// ==========================
+// SEND MESSAGE TO GROQ
+// ==========================
+async function sendMessage() {
+    const message = input.value.trim();
+    const selectedLanguage = language.value;
+
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+    sendButton.disabled = true;
+    sendButton.textContent = "Thinking...";
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                language: selectedLanguage
+            })
+        });
+
+        const data = await response.json();
+        addMessage(data.reply, "bot");
+
+    } catch (error) {
+        console.error(error);
+        addMessage(
+            "Something went wrong. Please try again.",
+            "bot"
+        );
+    }
+
+    sendButton.disabled = false;
+    sendButton.textContent = "Send";
+    input.focus();
+}
+
+// ==========================
+// SEND BUTTON
+// ==========================
+sendButton.addEventListener("click", sendMessage);
+
+// ==========================
+// ENTER KEY
+// ==========================
+input.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+// ==========================
+// VOICE INPUT
+// ==========================
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    voiceButton.addEventListener("click", function() {
+        const selectedLanguage = language.value;
+
+        if (selectedLanguage === "Gujarati") {
+            recognition.lang = "gu-IN";
+        } else if (selectedLanguage === "Hindi") {
+            recognition.lang = "hi-IN";
+        } else if (selectedLanguage === "Marathi") {
+            recognition.lang = "mr-IN";
+        } else if (selectedLanguage === "Punjabi") {
+            recognition.lang = "pa-IN";
+        } else {
+            recognition.lang = "en-IN";
+        }
+
+        recognition.start();
+        voiceButton.classList.add("listening");
+        voiceButton.textContent = "🔴";
+    });
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        input.value = transcript;
+        voiceButton.classList.remove("listening");
+        voiceButton.textContent = "🎤";
+
+        sendMessage();
+    };
+
+    recognition.onerror = function(event) {
+        console.error("Speech recognition error:", event.error);
+        voiceButton.classList.remove("listening");
+        voiceButton.textContent = "🎤";
+        alert("Voice recognition error: " + event.error);
+    };
+
+    recognition.onend = function() {
+        voiceButton.classList.remove("listening");
+        voiceButton.textContent = "🎤";
+    };
+
+} else {
+    voiceButton.disabled = true;
+    voiceButton.textContent = "❌";
+    alert("Voice recognition is not supported in this browser.");
+}
+</script>
+{% endblock %}
